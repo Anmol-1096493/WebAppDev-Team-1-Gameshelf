@@ -36,15 +36,20 @@ function mapStatusToNumber(status: CollectionStatus): number {
 
 type CollectionDetailPageProps = {
   gameId?: number | string;
+  onDeleted: () => void;
 };
 
 // Detail page fetching a collection record from the backend
-export function CollectionDetailPage({ gameId }: CollectionDetailPageProps) {
+export function CollectionDetailPage({
+  gameId,
+  onDeleted,
+}: CollectionDetailPageProps) {
   const [game, setGame] = useState<CollectionGameDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [games, setGames] = useState<Game[]>([]);
 
   // Load the selected collection record from the backend
@@ -166,6 +171,34 @@ export function CollectionDetailPage({ gameId }: CollectionDetailPageProps) {
     }
   }
 
+  async function handleDeleteRecord() {
+    if (!game || deleting) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to remove "${game.title}" from your collection?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeleting(true);
+      setError(null);
+
+      await request<unknown>(`/api/collections/${game.id}`, {
+        method: "DELETE",
+      });
+
+      onDeleted();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not remove game from collection."
+      );
+      setDeleting(false);
+    }
+  }
+
   if (loading) {
     return (
       <main className="collection-detail-page">
@@ -281,6 +314,14 @@ export function CollectionDetailPage({ gameId }: CollectionDetailPageProps) {
               onClick={() => setEditing(true)}
             >
               Edit Collection Record
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDeleteRecord}
+              disabled={deleting}
+            >
+              {deleting ? "Removing..." : "Delete from Collection"}
             </button>
           </div>
         </div>

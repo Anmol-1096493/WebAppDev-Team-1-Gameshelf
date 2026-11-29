@@ -186,8 +186,10 @@ function App() {
       {route === 'home' || route === 'login' ? (
         <HomePage signedIn />
       ) : route === 'collection-detail' ? (
-        <CollectionDetailPage
-          gameId={path.split('/').filter(Boolean)[1] ?? 1} />
+       <CollectionDetailPage
+          gameId={path.split('/').filter(Boolean)[1] ?? 1}
+          onDeleted={() => navigateTo("/collections")}
+        />
       ) : route === 'collection-record-form' ? (
         <CollectionRecordPage onCreated={() => navigateTo("/collections")} />
       ) : route === 'shelf-form' ? (
