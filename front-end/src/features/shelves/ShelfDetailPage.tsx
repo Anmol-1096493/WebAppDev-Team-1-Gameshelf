@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { request, type CollectionRecord } from "../../api";
-import type { Shelf } from "../../types/Shelf";
+import type { Shelf, ShelfVisibility } from "../../types/Shelf";
+import { ShelfForm } from "./ShelfForm";
 import "./ShelfDetailPage.css";
 
 type ShelfDetailPageProps = {
@@ -25,6 +26,8 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
   const [error, setError] = useState<string | null>(null);
 
   const [showAddGames, setShowAddGames] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!shelfId) {
@@ -65,6 +68,37 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
   }, [shelfId]);
 
   const isPublic = activeShelf?.isPublic ?? false;
+
+  async function handleUpdateShelf(shelf: {
+    name: string;
+    description: string;
+    visibility: ShelfVisibility;
+  }) {
+    if (!shelfId || !activeShelf) return;
+
+    try {
+      setSaving(true);
+      setError(null);
+
+      const updatedShelf = await request<Shelf>(`/api/shelves/${shelfId}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          name: shelf.name,
+          description: shelf.description,
+          isPublic: shelf.visibility === "Public",
+        }),
+      });
+
+      setActiveShelf(updatedShelf);
+      setEditing(false);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not update shelf."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
 
   async function handleRemoveGame(collectionRecordId: string) {
     if (!shelfId) return;
@@ -120,6 +154,31 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
     );
   }
 
+  if (editing && activeShelf) {
+    return (
+      <main className="shelf-detail-page">
+        <button
+          type="button"
+          className="shelf-add-button"
+          onClick={() => setEditing(false)}
+          disabled={saving}
+        >
+          Cancel editing
+        </button>
+
+        {error && <p className="alert alert--error">{error}</p>}
+
+        {saving && <p role="status">Saving changes...</p>}
+
+        <ShelfForm
+          mode="edit"
+          initialShelf={activeShelf}
+          onSubmitShelf={handleUpdateShelf}
+        />
+      </main>
+    );
+  }
+
   return (
     <main className="shelf-detail-page">
       <header className="shelf-detail-header">
@@ -144,13 +203,26 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
             {isPublic ? "Public" : "Private"}
           </span>
 
-          <button
-            type="button"
-            className="shelf-add-button"
-            onClick={() => setShowAddGames((current) => !current)}
-          >
-            {showAddGames ? "Cancel" : "Add Game"}
-          </button>
+          <div className="shelf-detail-buttons">
+            <button
+              type="button"
+              className="shelf-add-button"
+              onClick={() => {
+                setEditing(true);
+                setShowAddGames(false);
+              }}
+            >
+              Edit Shelf
+            </button>
+
+            <button
+              type="button"
+              className="shelf-add-button"
+              onClick={() => setShowAddGames((current) => !current)}
+            >
+              {showAddGames ? "Cancel" : "Add Game"}
+            </button>
+          </div>
         </div>
       </header>
 
