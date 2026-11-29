@@ -55,6 +55,37 @@
   border-style: dashed;
 }
 
+/* Shelf Actions */
+.shelf-detail-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.shelf-add-button {
+  min-height: 42px;
+  padding: 0.65rem 1.2rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.shelf-add-button:hover {
+  background: var(--color-primary-hover);
+}
+
+.shelf-add-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 /* ========================================
    Game List
    ======================================== */
@@ -152,6 +183,10 @@
     gap: 2rem;
   }
 
+  .shelf-detail-actions {
+  align-items: flex-end;
+  }
+
   .shelf-game-list-header {
     align-items: center;
     flex-direction: row;
@@ -165,4 +200,5 @@
   .shelf-game-item button {
     width: auto;
   }
+  
 }

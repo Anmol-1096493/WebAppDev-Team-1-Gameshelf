@@ -1,5 +1,6 @@
+
 import { useEffect, useState } from "react";
-import { request } from "../../api";
+import { request, type CollectionRecord } from "../../api";
 import type { Shelf } from "../../types/Shelf";
 import "./ShelfDetailPage.css";
 
@@ -16,14 +17,16 @@ type ShelfGame = {
   note: string;
 };
 
-
 export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
   const [activeShelf, setActiveShelf] = useState<Shelf | null>(null);
   const [shelfGames, setShelfGames] = useState<ShelfGame[]>([]);
+  const [collectionGames, setCollectionGames] = useState<CollectionRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-    useEffect(() => {
+  const [showAddGames, setShowAddGames] = useState(false);
+
+  useEffect(() => {
     if (!shelfId) {
       setError("No shelf selected.");
       setLoading(false);
@@ -33,6 +36,9 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
     async function loadShelf() {
       try {
         const shelves = await request<Shelf[]>("/api/shelves");
+        const records = await request<CollectionRecord[]>("/api/collections");
+        setCollectionGames(records);
+
         const selectedShelf = shelves.find((shelf) => shelf.id === shelfId);
 
         if (!selectedShelf) {
@@ -58,10 +64,7 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
     loadShelf();
   }, [shelfId]);
 
-
-
   const isPublic = activeShelf?.isPublic ?? false;
-
 
   async function handleRemoveGame(collectionRecordId: string) {
     if (!shelfId) return;
@@ -84,7 +87,32 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
     }
   }
 
-    if (loading) {
+  async function handleAddGame(collectionRecordId: string) {
+    if (!shelfId) return;
+
+    try {
+      await request<void>(
+        `/api/shelves/${shelfId}/games`,
+        {
+          method: "POST",
+          body: JSON.stringify({ collectionRecordId }),
+        }
+      );
+
+      const games = await request<ShelfGame[]>(
+        `/api/shelves/${shelfId}/games`
+      );
+
+      setShelfGames(games);
+      setShowAddGames(false);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not add game."
+      );
+    }
+  }
+
+  if (loading) {
     return (
       <main className="shelf-detail-page">
         <p className="text-muted">Loading shelf...</p>
@@ -107,13 +135,23 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
           </p>
         </div>
 
-        <span
-          className={`shelf-visibility-badge ${
-            isPublic ? "is-public" : "is-private"
-          }`}
-        >
-          {isPublic ? "Public" : "Private"}
-        </span>
+        <div className="shelf-detail-actions">
+          <span
+            className={`shelf-visibility-badge ${
+              isPublic ? "is-public" : "is-private"
+            }`}
+          >
+            {isPublic ? "Public" : "Private"}
+          </span>
+
+          <button
+            type="button"
+            className="shelf-add-button"
+            onClick={() => setShowAddGames((current) => !current)}
+          >
+            {showAddGames ? "Cancel" : "Add Game"}
+          </button>
+        </div>
       </header>
 
       {error && <p className="alert alert--error">{error}</p>}
@@ -124,6 +162,33 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
           <span>{shelfGames.length} games</span>
         </div>
 
+        {showAddGames && (
+          <div className="shelf-game-items">
+            {collectionGames
+              .filter(
+                (collectionGame) =>
+                  !shelfGames.some(
+                    (shelfGame) =>
+                      shelfGame.collectionRecordId === collectionGame.id
+                  )
+              )
+              .map((game) => (
+                <article className="shelf-game-item" key={game.id}>
+                  <div>
+                    <h3>{game.gameTitle}</h3>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handleAddGame(game.id)}
+                  >
+                    Add to Shelf
+                  </button>
+                </article>
+              ))}
+          </div>
+        )}
+
         <div className="shelf-game-items">
           {shelfGames.map((game) => (
             <article
@@ -132,6 +197,7 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
             >
               <div>
                 <h3>{game.gameTitle}</h3>
+
                 <p>
                   <strong>Plays:</strong> {game.playCount}
                 </p>
