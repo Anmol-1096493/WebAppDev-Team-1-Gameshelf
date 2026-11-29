@@ -8,6 +8,9 @@ export type CollectionGame = {
   title: string;
   image: string;
   edition: string;
+  minPlayers: number;
+  maxPlayers: number;
+  playingTimeMinutes: number;
   status: CollectionStatus;
   playCount: number;
   rating: number | null;
