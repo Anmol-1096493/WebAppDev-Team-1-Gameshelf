@@ -3,7 +3,7 @@ import { ShelfCard } from "./ShelfCard";
 
 type ShelfListProps = {
   shelves: Shelf[];
-  onSelectShelf?: (id: number) => void;
+  onSelectShelf?: (id: string) => void;
 };
 
 // List container mapping shelf items to individual cards
