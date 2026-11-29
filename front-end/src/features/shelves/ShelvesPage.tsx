@@ -1,19 +1,52 @@
-import { useFetch } from "../../hooks/useFetch";
+import { useEffect, useState } from "react";
+import { request } from "../../api";
 import type { Shelf } from "../../types/Shelf";
 import { ShelfList } from "./ShelfList";
 import "./ShelvesPage.css";
 
 type ShelvesPageProps = {
-  onSelectShelf?: (id: number) => void;
+  onSelectShelf?: (id: string) => void;
 };
 
 // Page component loading shelves data and rendering the header and list
 export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
-  // Load shelves from static mock JSON
-  const { data: shelves, loading, error } = useFetch<Shelf[], Shelf[]>(
-    "/data/shelves.json",
-    (data) => data
-  );
+  const [shelves, setShelves] = useState<Shelf[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Load the signed-in member's shelves from the backend
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadShelves() {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const records = await request<Shelf[]>("/api/shelves");
+
+        if (!ignore) {
+          setShelves(records);
+        }
+      } catch (err) {
+        console.error(err);
+        if (!ignore) {
+          setError("Could not load your shelves. Please try again.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadShelves();
+
+    // Mark current request as outdated when the component unmounts
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -31,7 +64,7 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
     );
   }
 
-  const allShelves = shelves ?? [];
+  const allShelves = shelves;
 
   return (
     <main className="shelves-page">
