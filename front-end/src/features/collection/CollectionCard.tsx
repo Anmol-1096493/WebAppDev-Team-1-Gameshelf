@@ -33,6 +33,12 @@ export function CollectionCard({ game, onSelect }: CollectionCardProps) {
 
         <div className="collection-game-meta">
           <span>
+            <strong>Players:</strong> {game.minPlayers}–{game.maxPlayers}
+          </span>
+          <span>
+            <strong>Playing time:</strong> {game.playingTimeMinutes} minutes
+          </span>
+          <span>
             <strong>Plays:</strong> {game.playCount}
           </span>
           <span>
