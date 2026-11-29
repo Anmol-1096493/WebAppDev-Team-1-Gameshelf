@@ -195,7 +195,10 @@ function App() {
       ) : route === 'shelf-form' ? (
         <ShelfForm />
       ) : route === 'shelf-detail' ? (
-        <ShelfDetailPage shelfId={path.split('/')[2]} />
+        <ShelfDetailPage
+          shelfId={path.split('/')[2]}
+          onDeleted={() => navigateTo("/shelves")}
+        />
       ) : route === 'shelves' ? (
         <ShelvesPage onSelectShelf={(id) => navigateTo(`/shelf-detail/${id}`)} />
       ) : route === 'collections' ? (

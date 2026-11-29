@@ -7,6 +7,7 @@ import "./ShelfDetailPage.css";
 
 type ShelfDetailPageProps = {
   shelfId?: string;
+  onDeleted?: () => void;
 };
 
 type ShelfGame = {
@@ -18,7 +19,10 @@ type ShelfGame = {
   note: string;
 };
 
-export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
+export function ShelfDetailPage({
+  shelfId,
+  onDeleted,
+}: ShelfDetailPageProps) {
   const [activeShelf, setActiveShelf] = useState<Shelf | null>(null);
   const [shelfGames, setShelfGames] = useState<ShelfGame[]>([]);
   const [collectionGames, setCollectionGames] = useState<CollectionRecord[]>([]);
@@ -28,6 +32,7 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
   const [showAddGames, setShowAddGames] = useState(false);
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!shelfId) {
@@ -97,6 +102,32 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
       );
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleDeleteShelf() {
+    if (!shelfId || !activeShelf || deleting) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${activeShelf.name}"?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeleting(true);
+      setError(null);
+
+      await request<void>(`/api/shelves/${shelfId}`, {
+        method: "DELETE",
+      });
+
+      onDeleted?.();
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not delete shelf."
+      );
+      setDeleting(false);
     }
   }
 
@@ -195,13 +226,24 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
         </div>
 
         <div className="shelf-detail-actions">
-          <span
-            className={`shelf-visibility-badge ${
-              isPublic ? "is-public" : "is-private"
-            }`}
-          >
-            {isPublic ? "Public" : "Private"}
-          </span>
+          <div className="shelf-detail-top-actions">
+            <span
+              className={`shelf-visibility-badge ${
+                isPublic ? "is-public" : "is-private"
+              }`}
+            >
+              {isPublic ? "Public" : "Private"}
+            </span>
+
+            <button
+              type="button"
+              className="shelf-delete-button"
+              onClick={handleDeleteShelf}
+              disabled={deleting}
+            >
+              {deleting ? "Deleting..." : "Delete Shelf"}
+            </button>
+          </div>
 
           <div className="shelf-detail-buttons">
             <button
@@ -211,6 +253,7 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
                 setEditing(true);
                 setShowAddGames(false);
               }}
+              disabled={deleting}
             >
               Edit Shelf
             </button>
@@ -219,6 +262,7 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
               type="button"
               className="shelf-add-button"
               onClick={() => setShowAddGames((current) => !current)}
+              disabled={deleting}
             >
               {showAddGames ? "Cancel" : "Add Game"}
             </button>
