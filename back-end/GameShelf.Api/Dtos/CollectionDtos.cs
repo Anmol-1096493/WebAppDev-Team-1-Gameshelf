@@ -10,11 +10,14 @@ public sealed record CollectionRecordDto(
     Guid Id,
     Guid GameId,
     string GameTitle,
+    string Edition,
+    int MinPlayers,
+    int MaxPlayers,
+    int PlayingTimeMinutes,
     CollectionStatus Status,
     int PlayCount,
     int? Rating,
     string Note);
-
 
 /// <summary>
 /// Contains the information needed to add a game to a collection.
