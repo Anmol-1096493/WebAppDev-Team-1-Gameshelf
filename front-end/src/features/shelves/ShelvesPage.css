@@ -44,9 +44,15 @@
   align-items: center;
   justify-content: center;
   padding: 0.75rem 1rem;
+  border: none;
   border-radius: 0.5rem;
+  background: var(--color-primary, #4338ca);
+  color: #ffffff;
   text-decoration: none;
+  font: inherit;
   font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .shelves-create-button {
@@ -57,10 +63,20 @@
   width: 100%;
 }
 
+.shelves-create-button:hover,
+.shelf-view-button:hover {
+  background: var(--color-primary-hover, #3730a3);
+}
+
 .shelves-create-button:focus-visible,
 .shelf-view-button:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 3px;
+}
+
+.shelves-create-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* ========================================

@@ -1,7 +1,10 @@
+
 import { useEffect, useState } from "react";
 import { request } from "../../api";
 import type { Shelf } from "../../types/Shelf";
 import { ShelfList } from "./ShelfList";
+import { ShelfForm } from "./ShelfForm";
+import type { ShelfVisibility } from "../../types/Shelf";
 import "./ShelvesPage.css";
 
 type ShelvesPageProps = {
@@ -13,6 +16,8 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
   const [shelves, setShelves] = useState<Shelf[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [creating, setCreating] = useState(false);
 
   // Load the signed-in member's shelves from the backend
   useEffect(() => {
@@ -48,6 +53,35 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
     };
   }, []);
 
+  async function handleCreateShelf(shelf: {
+    name: string;
+    description: string;
+    visibility: ShelfVisibility;
+  }) {
+    try {
+      setCreating(true);
+      setError(null);
+
+      const createdShelf = await request<Shelf>("/api/shelves", {
+        method: "POST",
+        body: JSON.stringify({
+          name: shelf.name,
+          description: shelf.description,
+          isPublic: shelf.visibility === "Public",
+        }),
+      });
+
+      setShelves((currentShelves) => [...currentShelves, createdShelf]);
+      setShowCreateForm(false);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not create shelf."
+      );
+    } finally {
+      setCreating(false);
+    }
+  }
+
   if (loading) {
     return (
       <main className="shelves-page">
@@ -56,7 +90,7 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
     );
   }
 
-  if (error) {
+  if (error && shelves.length === 0) {
     return (
       <main className="shelves-page">
         <p className="alert alert--error">{error}</p>
@@ -77,10 +111,26 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
           </p>
         </div>
 
-        <a href="/shelf" className="shelves-create-button">
-          Create Shelf
-        </a>
+        <button
+          type="button"
+          className="shelves-create-button"
+          onClick={() => setShowCreateForm((current) => !current)}
+          disabled={creating}
+        >
+          {showCreateForm ? "Cancel" : "Create Shelf"}
+        </button>
       </header>
+
+      {error && <p className="alert alert--error">{error}</p>}
+
+      {showCreateForm && (
+        <ShelfForm
+          mode="create"
+          onSubmitShelf={handleCreateShelf}
+        />
+      )}
+
+      {creating && <p role="status">Creating shelf...</p>}
 
       <ShelfList shelves={allShelves} onSelectShelf={onSelectShelf} />
     </main>
