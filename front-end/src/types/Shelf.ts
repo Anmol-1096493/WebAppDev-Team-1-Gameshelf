@@ -1,3 +1,4 @@
+
 // Structure for a shelf card and overview
 export type Shelf = {
   id: string;
@@ -6,3 +7,6 @@ export type Shelf = {
   isPublic: boolean;
   gameCount: number;
 };
+
+// Visibility options for a shelf
+export type ShelfVisibility = "Public" | "Private";
