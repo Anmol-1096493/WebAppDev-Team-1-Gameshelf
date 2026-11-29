@@ -1,18 +1,83 @@
-import { useFetch } from "../../hooks/useFetch";
-import type { CollectionGameDetail } from "../../types/CollectionGame";
+
+import { useEffect, useState } from "react";
+import { request, type CollectionRecord } from "../../api";
+import type { CollectionGameDetail, CollectionStatus } from "../../types/CollectionGame";
+import { collectionGameImages } from "./gameImages";
 import "./CollectionDetailPage.css";
+
+// Convert the backend status number to the frontend status text
+function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
+  switch (status) {
+    case 0:
+      return "Not Played";
+    case 1:
+      return "In Progress";
+    case 2:
+      return "Played";
+  }
+}
 
 type CollectionDetailPageProps = {
   gameId?: number | string;
 };
 
-// Detail page fetching single game specs and metadata
-export function CollectionDetailPage({ gameId = 1 }: CollectionDetailPageProps) {
-  // Use mock json file created in step 2
-  const { data: game, loading, error } = useFetch<CollectionGameDetail, CollectionGameDetail>(
-    `/data/game-detail-${gameId}.json`,
-    (data) => data
-  );
+// Detail page fetching a collection record from the backend
+export function CollectionDetailPage({ gameId }: CollectionDetailPageProps) {
+  const [game, setGame] = useState<CollectionGameDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Load the selected collection record from the backend
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadGame() {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const records = await request<CollectionRecord[]>("/api/collections");
+        const record = records.find((item) => item.id === String(gameId));
+
+        if (!ignore) {
+          if (!record) {
+            setGame(null);
+          } else {
+            setGame({
+              id: record.id,
+              gameId: record.gameId,
+              title: record.gameTitle,
+              image: collectionGameImages[record.gameId] ?? "",
+              edition: "",
+              status: mapStatus(record.status),
+              playCount: record.playCount,
+              rating: record.rating,
+              notes: record.note,
+              owner: "You",
+              players: "Not available",
+              time: "Not available",
+            });
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        if (!ignore) {
+          setError("Could not load game details. Please try again.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadGame();
+
+    // Mark current request as outdated when the component unmounts
+    return () => {
+      ignore = true;
+    };
+  }, [gameId]);
 
   if (loading) {
     return (
@@ -28,7 +93,9 @@ export function CollectionDetailPage({ gameId = 1 }: CollectionDetailPageProps) 
         <a href="/collections" className="collection-detail-back-link">
           ← Back to My Collection
         </a>
-        <p className="alert alert--error">{error ?? "Game not found."}</p>
+        <p className="alert alert--error">
+          {error ?? "Game not found."}
+        </p>
       </main>
     );
   }

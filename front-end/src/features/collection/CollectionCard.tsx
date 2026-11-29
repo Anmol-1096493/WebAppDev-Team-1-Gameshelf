@@ -2,7 +2,7 @@ import type { CollectionGame } from "../../types/CollectionGame";
 
 type CollectionCardProps = {
   game: CollectionGame;
-  onSelect?: (id: number) => void;
+  onSelect?: (id: string) => void;
 };
 
 // Single game card keeping original classes and layout

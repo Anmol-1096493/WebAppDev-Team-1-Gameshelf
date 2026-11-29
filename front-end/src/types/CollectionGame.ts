@@ -3,7 +3,8 @@ export type CollectionStatus = "Not Played" | "In Progress" | "Played";
 
 // The core game data structure used in collection overviews and cards
 export type CollectionGame = {
-  id: number;
+  id: string;
+  gameId: string;
   title: string;
   image: string;
   edition: string;

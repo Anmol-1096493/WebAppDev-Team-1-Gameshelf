@@ -3,7 +3,7 @@ import { CollectionCard } from "./CollectionCard";
 
 type CollectionListProps = {
   games: CollectionGame[];
-  onSelectGame?: (id: number) => void;
+  onSelectGame?: (id: string) => void;
 };
 
 // Grid rendering the list of game cards or no-results message
