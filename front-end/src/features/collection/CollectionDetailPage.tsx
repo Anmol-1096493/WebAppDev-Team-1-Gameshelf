@@ -1,8 +1,13 @@
 
 import { useEffect, useState } from "react";
-import { request, type CollectionRecord } from "../../api";
-import type { CollectionGameDetail, CollectionStatus } from "../../types/CollectionGame";
+import { request, type CollectionRecord, type Game } from "../../api";
+import type {
+  CollectionGame,
+  CollectionGameDetail,
+  CollectionStatus,
+} from "../../types/CollectionGame";
 import { collectionGameImages } from "./gameImages";
+import { CollectionRecordForm } from "./CollectionRecordForm";
 import "./CollectionDetailPage.css";
 
 // Convert the backend status number to the frontend status text
@@ -17,6 +22,18 @@ function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
   }
 }
 
+// Convert the frontend status text to the backend status number
+function mapStatusToNumber(status: CollectionStatus): number {
+  switch (status) {
+    case "Not Played":
+      return 0;
+    case "In Progress":
+      return 1;
+    case "Played":
+      return 2;
+  }
+}
+
 type CollectionDetailPageProps = {
   gameId?: number | string;
 };
@@ -26,6 +43,9 @@ export function CollectionDetailPage({ gameId }: CollectionDetailPageProps) {
   const [game, setGame] = useState<CollectionGameDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [games, setGames] = useState<Game[]>([]);
 
   // Load the selected collection record from the backend
   useEffect(() => {
@@ -82,6 +102,70 @@ export function CollectionDetailPage({ gameId }: CollectionDetailPageProps) {
     };
   }, [gameId]);
 
+  // Load games for the edit form
+  useEffect(() => {
+    async function loadGames() {
+      try {
+        const records = await request<Game[]>("/api/games");
+        setGames(records);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Could not load games."
+        );
+      }
+    }
+
+    loadGames();
+  }, []);
+
+  async function handleUpdateRecord(record: {
+    gameId: string;
+    status: CollectionStatus;
+    playCount: number;
+    rating: number | null;
+    notes: string;
+  }) {
+    if (!game) return;
+
+    try {
+      setSaving(true);
+      setError(null);
+
+      await request<unknown>(`/api/collections/${game.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          status: mapStatusToNumber(record.status),
+          playCount: record.playCount,
+          rating: record.rating,
+          note: record.notes,
+        }),
+      });
+
+      const updatedRecord: CollectionGame = {
+        ...game,
+        status: record.status,
+        playCount: record.playCount,
+        rating: record.rating,
+        notes: record.notes,
+      };
+
+      setGame({
+        ...game,
+        ...updatedRecord,
+      });
+
+      setEditing(false);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not update collection record."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
   if (loading) {
     return (
       <main className="collection-detail-page">
@@ -99,6 +183,34 @@ export function CollectionDetailPage({ gameId }: CollectionDetailPageProps) {
         <p className="alert alert--error">
           {error ?? "Game not found."}
         </p>
+      </main>
+    );
+  }
+
+  if (editing) {
+    return (
+      <main className="collection-detail-page">
+        <a
+          href="#"
+          className="collection-detail-back-link"
+          onClick={(event) => {
+            event.preventDefault();
+            setEditing(false);
+          }}
+        >
+          ← Back to game details
+        </a>
+
+        {saving && <p role="status">Saving changes...</p>}
+
+        <CollectionRecordForm
+          mode="edit"
+          games={games}
+          loadingGames={saving}
+          gameError={error}
+          initialRecord={game}
+          onSubmitRecord={handleUpdateRecord}
+        />
       </main>
     );
   }
@@ -161,6 +273,15 @@ export function CollectionDetailPage({ gameId }: CollectionDetailPageProps) {
           <div className="collection-detail-notes">
             <h2>Notes</h2>
             <p>{game.notes}</p>
+          </div>
+
+          <div className="collection-detail-actions">
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+            >
+              Edit Collection Record
+            </button>
           </div>
         </div>
       </section>

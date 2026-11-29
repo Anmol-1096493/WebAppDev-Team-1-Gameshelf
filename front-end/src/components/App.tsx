@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from 'react'
 import AppShell, { type PageId } from './AppShell.tsx'
 import { SessionsPage } from '../features/sessions/SessionsPage'
@@ -15,7 +16,7 @@ import TradeOfferFormPage from '../features/trading/TradeOfferFormPage.tsx'
 import TradeOffersPage from '../features/trading/TradeOffersPage.tsx'
 import { CollectionPage } from '../features/collection/CollectionPage'
 import { CollectionDetailPage } from '../features/collection/CollectionDetailPage'
-import { CollectionRecordForm } from "../features/collection/CollectionRecordForm";
+import { CollectionRecordPage } from '../features/collection/CollectionRecordPage'
 import { ShelvesPage } from "../features/shelves/ShelvesPage";
 import { ShelfForm } from "../features/shelves/ShelfForm";
 import { ShelfDetailPage } from "../features/shelves/ShelfDetailPage";
@@ -188,7 +189,7 @@ function App() {
         <CollectionDetailPage
           gameId={path.split('/').filter(Boolean)[1] ?? 1} />
       ) : route === 'collection-record-form' ? (
-        <CollectionRecordForm />
+        <CollectionRecordPage onCreated={() => navigateTo("/collections")} />
       ) : route === 'shelf-form' ? (
         <ShelfForm />
       ) : route === 'shelf-detail' ? (

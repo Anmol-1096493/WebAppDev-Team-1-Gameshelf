@@ -1,10 +1,17 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import type { Game } from "../../api";
+import type { CollectionGame } from "../../types/CollectionGame";
 import type { CollectionStatus } from "../../types/CollectionGame";
 import "./CollectionRecordForm.css";
 
 type CollectionRecordFormProps = {
   mode?: "add" | "edit";
+  games: Game[];
+  loadingGames: boolean;
+  gameError: string | null;
+  initialRecord?: CollectionGame;
   onSubmitRecord?: (record: {
     gameId: string;
     status: CollectionStatus;
@@ -16,6 +23,10 @@ type CollectionRecordFormProps = {
 
 export function CollectionRecordForm({
   mode = "add",
+  games,
+  loadingGames,
+  gameError,
+  initialRecord,
   onSubmitRecord,
 }: CollectionRecordFormProps) {
   const [selectedGame, setSelectedGame] = useState("");
@@ -26,8 +37,24 @@ export function CollectionRecordForm({
 
   const isEditMode = mode === "edit";
 
+  // Fill the form with existing collection record data when editing.
+  useEffect(() => {
+    if (initialRecord) {
+      setSelectedGame(initialRecord.gameId);
+      setStatus(initialRecord.status);
+      setPlayCount(String(initialRecord.playCount));
+      setRating(
+        initialRecord.rating !== null
+          ? String(initialRecord.rating)
+          : ""
+      );
+      setNotes(initialRecord.notes);
+    }
+  }, [initialRecord]);
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+
     onSubmitRecord?.({
       gameId: selectedGame,
       status,
@@ -65,17 +92,20 @@ export function CollectionRecordForm({
           required
           value={selectedGame}
           onChange={(e) => setSelectedGame(e.target.value)}
+          disabled={loadingGames || !!gameError || isEditMode}
         >
           <option value="" disabled>
-            Select a game
+            {loadingGames ? "Loading games..." : "Select a game"}
           </option>
-          <option value="1">Azul</option>
-          <option value="2">Carcassonne</option>
-          <option value="3">Catan</option>
-          <option value="4">Codenames</option>
-          <option value="5">Splendor</option>
-          <option value="6">Ticket to Ride</option>
+
+          {games.map((game) => (
+            <option key={game.id} value={game.id}>
+              {game.title}
+            </option>
+          ))}
         </select>
+
+        {gameError && <p className="alert alert--error">{gameError}</p>}
       </div>
 
       <div className="collection-record-form-field">
@@ -139,7 +169,7 @@ export function CollectionRecordForm({
       </div>
 
       <div className="collection-record-form-actions">
-        <button type="submit">
+        <button type="submit" disabled={loadingGames || !!gameError}>
           {isEditMode ? "Save Changes" : "Add to Collection"}
         </button>
       </div>
