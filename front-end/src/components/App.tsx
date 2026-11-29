@@ -192,7 +192,7 @@ function App() {
       ) : route === 'shelf-form' ? (
         <ShelfForm />
       ) : route === 'shelf-detail' ? (
-        <ShelfDetailPage shelfId={Number(path.split('/')[2]) || 1} />
+        <ShelfDetailPage shelfId={path.split('/')[2]} />
       ) : route === 'shelves' ? (
         <ShelvesPage onSelectShelf={(id) => navigateTo(`/shelf-detail/${id}`)} />
       ) : route === 'collections' ? (

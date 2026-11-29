@@ -3,7 +3,7 @@ import type { Shelf } from "../../types/Shelf";
 import "./ShelfDetailPage.css";
 
 type ShelfDetailPageProps = {
-  shelfId?: number;
+  shelfId?: string;
 };
 
 type ShelfGame = {
@@ -19,7 +19,7 @@ const defaultShelfGames: ShelfGame[] = [
   { id: 3, title: "Splendor", status: "Played", playCount: 6 },
 ];
 
-export function ShelfDetailPage({ shelfId = 1 }: ShelfDetailPageProps) {
+export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
   const { data: shelves, loading, error } = useFetch<Shelf[], Shelf[]>(
     "/data/shelves.json",
     (data) => data
@@ -34,7 +34,7 @@ export function ShelfDetailPage({ shelfId = 1 }: ShelfDetailPageProps) {
   }
 
   const activeShelf = shelves?.find((s) => s.id === shelfId) ?? shelves?.[0];
-  const isPublic = activeShelf?.visibility === "Public";
+  const isPublic = activeShelf?.isPublic ?? false;
 
   return (
     <main className="shelf-detail-page">
