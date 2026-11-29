@@ -1,4 +1,5 @@
-import { useFetch } from "../../hooks/useFetch";
+import { useEffect, useState } from "react";
+import { request } from "../../api";
 import type { Shelf } from "../../types/Shelf";
 import "./ShelfDetailPage.css";
 
@@ -7,34 +8,67 @@ type ShelfDetailPageProps = {
 };
 
 type ShelfGame = {
-  id: number;
-  title: string;
-  status: "Played" | "In Progress" | "Not Played";
+  collectionRecordId: string;
+  gameId: string;
+  gameTitle: string;
   playCount: number;
+  rating: number | null;
+  note: string;
 };
 
-const defaultShelfGames: ShelfGame[] = [
-  { id: 1, title: "Azul", status: "Played", playCount: 12 },
-  { id: 2, title: "Catan", status: "In Progress", playCount: 3 },
-  { id: 3, title: "Splendor", status: "Played", playCount: 6 },
-];
 
 export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
-  const { data: shelves, loading, error } = useFetch<Shelf[], Shelf[]>(
-    "/data/shelves.json",
-    (data) => data
-  );
+  const [activeShelf, setActiveShelf] = useState<Shelf | null>(null);
+  const [shelfGames, setShelfGames] = useState<ShelfGame[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  if (loading) {
+    useEffect(() => {
+    if (!shelfId) {
+      setError("No shelf selected.");
+      setLoading(false);
+      return;
+    }
+
+    async function loadShelf() {
+      try {
+        const shelves = await request<Shelf[]>("/api/shelves");
+        const selectedShelf = shelves.find((shelf) => shelf.id === shelfId);
+
+        if (!selectedShelf) {
+          setError("Shelf not found.");
+          return;
+        }
+
+        const games = await request<ShelfGame[]>(
+          `/api/shelves/${shelfId}/games`
+        );
+
+        setActiveShelf(selectedShelf);
+        setShelfGames(games);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Could not load shelf."
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadShelf();
+  }, [shelfId]);
+
+
+
+  const isPublic = activeShelf?.isPublic ?? false;
+
+    if (loading) {
     return (
       <main className="shelf-detail-page">
-        <p className="text-muted">Loading shelf…</p>
+        <p className="text-muted">Loading shelf...</p>
       </main>
     );
   }
-
-  const activeShelf = shelves?.find((s) => s.id === shelfId) ?? shelves?.[0];
-  const isPublic = activeShelf?.isPublic ?? false;
 
   return (
     <main className="shelf-detail-page">
@@ -44,11 +78,10 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
             {isPublic ? "PUBLIC SHELF" : "PRIVATE SHELF"}
           </p>
 
-          <h1>{activeShelf?.name ?? "Game Night Favorites"}</h1>
+          <h1>{activeShelf?.name ?? "Shelf not found"}</h1>
 
           <p className="shelf-detail-description">
-            {activeShelf?.description ??
-              "A selection of games that are great for relaxed game nights."}
+            {activeShelf?.description ?? ""}
           </p>
         </div>
 
@@ -66,20 +99,28 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
       <section className="shelf-game-list" aria-labelledby="shelf-games-title">
         <div className="shelf-game-list-header">
           <h2 id="shelf-games-title">Games on this shelf</h2>
-          <span>{defaultShelfGames.length} games</span>
+          <span>{shelfGames.length} games</span>
         </div>
 
         <div className="shelf-game-items">
-          {defaultShelfGames.map((game) => (
-            <article className="shelf-game-item" key={game.id}>
+          {shelfGames.map((game) => (
+            <article
+              className="shelf-game-item"
+              key={game.collectionRecordId}
+            >
               <div>
-                <h3>{game.title}</h3>
-                <p>
-                  <strong>Status:</strong> {game.status}
-                </p>
+                <h3>{game.gameTitle}</h3>
                 <p>
                   <strong>Plays:</strong> {game.playCount}
                 </p>
+                <p>
+                  <strong>Rating:</strong> {game.rating ?? "Not rated"}
+                </p>
+                {game.note && (
+                  <p>
+                    <strong>Note:</strong> {game.note}
+                  </p>
+                )}
               </div>
 
               <button type="button">Remove</button>
