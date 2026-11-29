@@ -62,6 +62,28 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
 
   const isPublic = activeShelf?.isPublic ?? false;
 
+
+  async function handleRemoveGame(collectionRecordId: string) {
+    if (!shelfId) return;
+
+    try {
+      await request<void>(
+        `/api/shelves/${shelfId}/games/${collectionRecordId}`,
+        { method: "DELETE" }
+      );
+
+      setShelfGames((currentGames) =>
+        currentGames.filter(
+          (game) => game.collectionRecordId !== collectionRecordId
+        )
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not remove game."
+      );
+    }
+  }
+
     if (loading) {
     return (
       <main className="shelf-detail-page">
@@ -123,7 +145,12 @@ export function ShelfDetailPage({ shelfId }: ShelfDetailPageProps) {
                 )}
               </div>
 
-              <button type="button">Remove</button>
+              <button
+                type="button"
+                onClick={() => handleRemoveGame(game.collectionRecordId)}
+              >
+                Remove
+              </button>
             </article>
           ))}
         </div>
