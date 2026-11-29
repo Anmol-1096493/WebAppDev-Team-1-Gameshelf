@@ -133,12 +133,12 @@ export function CollectionDetailPage({ gameId }: CollectionDetailPageProps) {
 
             <div>
               <dt>Players</dt>
-              <dd>{game.players}</dd>
+              <dd>{game.minPlayers}–{game.maxPlayers}</dd>
             </div>
 
             <div>
-              <dt>Time</dt>
-              <dd>{game.time}</dd>
+              <dt>Playing time</dt>
+              <dd>{game.playingTimeMinutes} minutes</dd>
             </div>
           </dl>
 
