@@ -2,21 +2,23 @@ import type { Shelf } from "../../types/Shelf";
 
 type ShelfCardProps = {
   shelf: Shelf;
-  onSelect?: (id: number) => void;
+  onSelect?: (id: string) => void;
 };
 
 // Card component showing a single shelf and its visibility
 export function ShelfCard({ shelf, onSelect }: ShelfCardProps) {
+  const visibility = shelf.isPublic ? "Public" : "Private";
+
   return (
     <article
       className={`shelf-card ${
-        shelf.visibility === "Public" ? "is-public" : "is-private"
+        shelf.isPublic ? "is-public" : "is-private"
       }`}
     >
       <div className="shelf-card-content">
         <div className="shelf-card-header">
           <h2>{shelf.name}</h2>
-          <span className="shelf-visibility">{shelf.visibility}</span>
+          <span className="shelf-visibility">{visibility}</span>
         </div>
 
         <p>{shelf.description}</p>
