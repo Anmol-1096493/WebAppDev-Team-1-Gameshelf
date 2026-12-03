@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import type { LendingBox } from '../features/lending/lendingApi'
+import { lendingError, lendingRequests } from '../features/lending/lendingRequestsApi'
 import '../features/lending/LendingPages.css'
 
 type BoxDetailPageProps = {
@@ -6,6 +8,23 @@ type BoxDetailPageProps = {
 }
 
 function BoxDetailPage({ box }: BoxDetailPageProps) {
+  const [sending, setSending] = useState(false)
+  const [sent, setSent] = useState(false)
+  const [error, setError] = useState('')
+
+  async function requestBox() {
+    setSending(true)
+    setError('')
+    try {
+      await lendingRequests.apply(box.id)
+      setSent(true)
+    } catch (failure) {
+      setError(lendingError(failure))
+    } finally {
+      setSending(false)
+    }
+  }
+
   return (
     <section aria-labelledby="box-title">
       <a className="back-link" href="/lending">← Back to lending</a>
@@ -58,9 +77,14 @@ function BoxDetailPage({ box }: BoxDetailPageProps) {
                   Send a request to {box.owner}. The loan starts when the box is handed over.
                 </p>
               </div>
-              <button className="button button--primary" type="button">
-                Request this box
-              </button>
+              {sent ? (
+                <p role="status">Request sent. <a href="/lending/requests">View your requests</a></p>
+              ) : (
+                <button className="button button--primary" type="button" disabled={sending} onClick={requestBox}>
+                  {sending ? 'Sending…' : 'Request this box'}
+                </button>
+              )}
+              {error && <p className="alert alert--error" role="alert">{error}</p>}
             </div>
           ) : (
             <div className="alert alert--info" role="status">
