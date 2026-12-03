@@ -6,12 +6,12 @@ namespace GameShelf.Api.Controllers;
 
 [ApiController]
 [Route("api/sessions")]
-public sealed class SessionsController(SessionService service) : AuthenticatedController
+public sealed class SessionsController(ISessionService service) : AuthenticatedController
 {
     /// <summary>Lists sessions with seat counts and waiting-list totals.</summary>
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<SessionSummaryDto>>> GetAll(CancellationToken ct)
-        => Ok(await service.ListSessionsAsync(ct));
+    public async Task<ActionResult<IEnumerable<SessionSummaryDto>>> GetAll([FromQuery] string? search, CancellationToken ct)
+        => Ok(await service.ListSessionsAsync(search, ct));
 
     /// <summary>Gets one session, including signups and the current member's status.</summary>
     [HttpGet("{id:guid}")]

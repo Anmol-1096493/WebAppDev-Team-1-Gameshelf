@@ -114,6 +114,20 @@ back-end/
 
 De React-frontend blijft een apart project in `../front-end/` en start in een tweede terminal met `npm run dev`. De sessiepagina gebruikt de API via `../front-end/src/features/sessions/sessionsApi.ts`; de gedeelde HTTP-client en login staan in `../front-end/src/api.ts`.
 
+### Lesstructuur voor Sessions
+
+De sessiefunctionaliteit volgt deze lagen:
+
+```text
+SessionsPage / useSessions → sessionsApi → SessionsController
+    → ISessionService / SessionService
+    → ISessionRepository / SessionRepository → GameShelfDbContext → SQLite
+```
+
+De controller vertaalt requests en fouten naar HTTP-antwoorden. De service controleert bedrijfsregels, zoals capaciteit, wachtlijst en hostrechten, en zet entities om naar DTO's. Alleen de repositories voeren Entity Framework-query's en databasewijzigingen uit. `SessionRepository` breidt de generieke repository uit met de host, deelnemers en meegenomen spellen. Voor leden, spellen en aanmeldingen gebruikt de service `IRepository<T>`. Alle repositories en de service zijn `Scoped` en delen per request dezelfde DbContext.
+
+`GET /api/sessions?search=catan` filtert op titel in SQLite, zonder onderscheid tussen hoofdletters en kleine letters. De zoekbalk gebruikt deze route; lege zoektermen tonen alle sessies. Leden en spellen voor de keuzelijsten worden los van de zoekopdracht geladen.
+
 ## Veelvoorkomende problemen
 
 - **`dotnet: command not found` / `dotnet is not recognized`**: installeer de SDK en open de terminal opnieuw. Controleer met `dotnet --info`. Op macOS kan de officiële installatie onder `/usr/local/share/dotnet` staan; controleer de installatie/PATH volgens de Microsoft-installatiepagina.

@@ -9,7 +9,9 @@ export const sessionsApi = {
   listMembers: () => request<Member[]>('/api/members'),
   listGames: () => request<Game[]>('/api/games'),
   // GET: haalt het overzicht op met aantallen bevestigde en wachtende deelnemers.
-  listSessions: () => request<SessionSummary[]>('/api/sessions'),
+  listSessions: (search = '') => request<SessionSummary[]>(
+    `/api/sessions${search.trim() ? `?search=${encodeURIComponent(search.trim())}` : ''}`,
+  ),
   // GET: haalt één sessie op, inclusief deelnemers en de eigen aanmeldstatus.
   getSession: (id: string) => request<SessionDetail>(`/api/sessions/${id}`),
   // POST: verstuurt titel, starttijd, locatie en capaciteit als JSON; ontvangt de opgeslagen sessie.

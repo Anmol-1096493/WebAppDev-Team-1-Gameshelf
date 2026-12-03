@@ -13,22 +13,25 @@ public class Repository<T>(GameShelfDbContext context) : IRepository<T>
     // Keep the database context so we can access the data.
     private readonly GameShelfDbContext _context = context;
 
+    // Een specifieke repository kan de relaties toevoegen die zijn service nodig heeft.
+    protected virtual IQueryable<T> Query => _context.Set<T>();
+
     // Get all records from the database.
     public async Task<IEnumerable<T>> GetAllAsync(CancellationToken ct)
     {
-        return await _context.Set<T>().ToListAsync(ct);
+        return await Query.ToListAsync(ct);
     }
 
     // Find one record by its ID.
     public async Task<T?> GetByIdAsync(Guid id, CancellationToken ct)
     {
-        return await _context.Set<T>().FindAsync([id], ct);
+        return await Query.FirstOrDefaultAsync(entity => entity.Id == id, ct);
     }
 
     // Find records that match a search condition.
     public async Task<IEnumerable<T>> FindAsync(Expression<Func<T, bool>> predicate, CancellationToken ct)
     {
-        return await _context.Set<T>()
+        return await Query
             .Where(predicate)
             .ToListAsync(ct);
     }
@@ -36,7 +39,7 @@ public class Repository<T>(GameShelfDbContext context) : IRepository<T>
     // Find records and include related data, such as the game.
     public async Task<IEnumerable<T>> FindWithRelatedAsync(Expression<Func<T, bool>> predicate, CancellationToken ct)
     {
-        return await _context.Set<T>()
+        return await Query
             .Where(predicate)
             .Include("Game")
             .ToListAsync(ct);

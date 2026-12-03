@@ -6,7 +6,7 @@ namespace GameShelf.Api.Controllers;
 
 [ApiController]
 [Route("api/members")]
-public sealed class MembersController(SessionService service) : AuthenticatedController
+public sealed class MembersController(ISessionService service) : AuthenticatedController
 {
     /// <summary>Lists club members for session host transfers.</summary>
     [HttpGet]

@@ -1,60 +1,70 @@
-using GameShelf.Api.Data;
+using GameShelf.Api.Repositories;
 using GameShelf.Api.Dtos;
 using GameShelf.Api.Models;
-using Microsoft.EntityFrameworkCore;
 
 namespace GameShelf.Api.Services;
 
 /// <summary>
 /// Session and signup logic. Enforces the case's business rules: confirmed and
 /// waiting seats, waiting-list ordering, capacity reshuffles, host transfer and
-/// cancellation permissions. All mutations go through the SQLite DbContext.
+/// cancellation permissions. Database access goes through repositories.
 /// </summary>
-public sealed class SessionService
+public sealed class SessionService : ISessionService
 {
-    private readonly GameShelfDbContext _db;
+    private readonly ISessionRepository _sessions;
+    private readonly IRepository<Member> _members;
+    private readonly IRepository<Game> _games;
+    private readonly IRepository<Signup> _signups;
     private readonly ILogger<SessionService> _logger;
 
-    public SessionService(GameShelfDbContext db, ILogger<SessionService> logger)
+    public SessionService(ISessionRepository sessions, IRepository<Member> members,
+        IRepository<Game> games, IRepository<Signup> signups, ILogger<SessionService> logger)
     {
-        _db = db;
+        _sessions = sessions;
+        _members = members;
+        _games = games;
+        _signups = signups;
         _logger = logger;
     }
 
-    // Haalt alle leden op uit de database, gesorteerd op naam.
+    // Gedeelde keuzelijsten voor sessies; ook deze gegevens lopen via repositories.
     public async Task<IReadOnlyList<MemberDto>> ListMembersAsync(CancellationToken ct)
-        => await _db.Members.OrderBy(m => m.Name)
-            .Select(m => new MemberDto(m.Id, m.Name, m.IsCommittee)).ToListAsync(ct);
+        => (await _members.GetAllAsync(ct)).OrderBy(member => member.Name)
+            .Select(member => new MemberDto(member.Id, member.Name, member.IsCommittee)).ToList();
 
-    // Haalt alle spellen op uit de database, gesorteerd op titel.
     public async Task<IReadOnlyList<GameDto>> ListGamesAsync(CancellationToken ct)
-        => await _db.Games.OrderBy(g => g.Title)
-            .Select(g => new GameDto(g.Id, g.Title, g.MinPlayers, g.MaxPlayers)).ToListAsync(ct);
+        => (await _games.GetAllAsync(ct)).OrderBy(game => game.Title)
+            .Select(game => new GameDto(game.Id, game.Title, game.MinPlayers, game.MaxPlayers)).ToList();
 
-    public async Task<IReadOnlyList<SessionSummaryDto>> ListSessionsAsync(CancellationToken ct)
+    public async Task<IReadOnlyList<SessionSummaryDto>> ListSessionsAsync(string? search, CancellationToken ct)
     {
-        // Haalt sessies op met de hostnaam en aantallen bevestigde en wachtende deelnemers.
-        var summaries = await _db.Sessions
-            .Select(s => new SessionSummaryDto(
-                s.Id, s.HostId, _db.Members.Where(m => m.Id == s.HostId).Select(m => m.Name).FirstOrDefault() ?? "Unknown",
-                s.Title, s.StartAt, s.Place, s.Capacity, s.IsCancelled,
-                s.Signups.Count(x => x.Status == SignupStatus.Confirmed),
-                s.Signups.Count(x => x.Status == SignupStatus.Waiting)))
-            .ToListAsync(ct);
-        // Sorteert lokaal op starttijd, omdat SQLite DateTimeOffset niet kan sorteren.
-        return summaries.OrderByDescending(s => s.StartAt).ToList();
+        // De service kiest de bewerking; FindAsync voert de filtering in SQLite uit.
+        var term = search?.Trim().ToLowerInvariant();
+        var sessions = string.IsNullOrEmpty(term)
+            ? await _sessions.GetAllAsync(ct)
+            : await _sessions.FindAsync(session => session.Title.ToLower().Contains(term), ct);
+
+        // SQLite ondersteunt het sorteren van DateTimeOffset niet; sorteer de resultaten lokaal.
+        return sessions.OrderByDescending(session => session.StartAt)
+            .Select(session => new SessionSummaryDto(
+                session.Id, session.HostId, session.Host.Name, session.Title, session.StartAt,
+                session.Place, session.Capacity, session.IsCancelled,
+                session.Signups.Count(signup => signup.Status == SignupStatus.Confirmed),
+                session.Signups.Count(signup => signup.Status == SignupStatus.Waiting)))
+            .ToList();
     }
 
     public async Task<SessionDetailDto> GetSessionAsync(Guid id, Guid currentMemberId, CancellationToken ct)
     {
         var session = await RequireSessionAsync(id, ct);
-        return await ToDetailAsync(session, currentMemberId, ct);
+        return ToDetail(session, currentMemberId);
     }
 
     public async Task<SessionDetailDto> CreateSessionAsync(CreateSessionDto dto, Guid hostId, CancellationToken ct)
     {
         // Controleert in de database of de host een bestaand lid is.
-        if (!await _db.Members.AnyAsync(m => m.Id == hostId, ct)) throw new ForbiddenException("Only members can host a session.");
+        var host = await _members.GetByIdAsync(hostId, ct)
+            ?? throw new ForbiddenException("Only members can host a session.");
         if (string.IsNullOrWhiteSpace(dto.Title)) throw new ValidationException("A title is required.");
         if (string.IsNullOrWhiteSpace(dto.Place)) throw new ValidationException("A place is required.");
         if (dto.Capacity < 1) throw new ValidationException("Capacity must be at least one seat.");
@@ -63,16 +73,17 @@ public sealed class SessionService
         {
             Id = Guid.NewGuid(),
             HostId = hostId,
+            Host = host,
             Title = dto.Title.Trim(),
             StartAt = dto.StartAt,
             Place = dto.Place.Trim(),
             Capacity = dto.Capacity,
         };
-        _db.Sessions.Add(session);
+        _sessions.Add(session);
         // Schrijft de nieuwe sessie naar de database.
-        await _db.SaveChangesAsync(ct);
+        await _sessions.SaveChangesAsync(ct);
         _logger.LogInformation("Session {SessionId} created by {HostId}", session.Id, hostId);
-        return await ToDetailAsync(session, hostId, ct);
+        return ToDetail(session, hostId);
     }
 
     public async Task<SessionDetailDto> UpdateSessionAsync(Guid id, UpdateSessionDto dto, Guid actorId, CancellationToken ct)
@@ -100,23 +111,23 @@ public sealed class SessionService
         }
 
         // Slaat gewijzigde sessiegegevens en eventuele wijzigingen in de zitplaatsen op.
-        await _db.SaveChangesAsync(ct);
-        return await ToDetailAsync(session, actorId, ct);
+        await _sessions.SaveChangesAsync(ct);
+        return ToDetail(session, actorId);
     }
 
     public async Task<SessionDetailDto> CancelSessionAsync(Guid id, Guid actorId, CancellationToken ct)
     {
         var session = await RequireSessionAsync(id, ct);
         // Haalt het uitvoerende lid op om diens commissierechten te controleren.
-        var actor = await _db.Members.FirstOrDefaultAsync(m => m.Id == actorId, ct)
+        var actor = await _members.GetByIdAsync(actorId, ct)
             ?? throw new ForbiddenException("Unknown member.");
         if (session.HostId != actorId && !actor.IsCommittee)
             throw new ForbiddenException("Only the host or the committee can cancel a session.");
         session.IsCancelled = true;
         // Slaat de annulering op; de sessie blijft in de database bestaan.
-        await _db.SaveChangesAsync(ct);
+        await _sessions.SaveChangesAsync(ct);
         _logger.LogInformation("Session {SessionId} cancelled by {ActorId}", session.Id, actorId);
-        return await ToDetailAsync(session, actorId, ct);
+        return ToDetail(session, actorId);
     }
 
     public async Task<SessionDetailDto> TransferHostAsync(Guid id, TransferHostDto dto, Guid actorId, CancellationToken ct)
@@ -131,10 +142,11 @@ public sealed class SessionService
             throw new ValidationException("Hosting can only be handed over to a member with a confirmed seat.");
 
         session.HostId = dto.NewHostId;
+        session.Host = newHostSignup.Member;
         // Slaat de nieuwe host van de sessie op.
-        await _db.SaveChangesAsync(ct);
+        await _sessions.SaveChangesAsync(ct);
         _logger.LogInformation("Session {SessionId} host transferred to {NewHostId}", session.Id, dto.NewHostId);
-        return await ToDetailAsync(session, actorId, ct);
+        return ToDetail(session, actorId);
     }
 
     // Aanmelden: controleer de aanvraag, kies een status en sla de inschrijving op.
@@ -145,34 +157,39 @@ public sealed class SessionService
         // Een geannuleerde sessie accepteert geen nieuwe deelnemers.
         AssertNotCancelled(session);
         // Controleert in de database of het aangemelde lid bestaat.
-        if (!await _db.Members.AnyAsync(m => m.Id == memberId, ct)) throw new ForbiddenException("Only members can sign up.");
+        var member = await _members.GetByIdAsync(memberId, ct)
+            ?? throw new ForbiddenException("Only members can sign up.");
         // Controleert de al opgehaalde aanmeldingen op een dubbele inschrijving.
         if (session.Signups.Any(s => s.MemberId == memberId))
             throw new ConflictException("This member is already signed up for the session.");
         // Controleert in de database of het gekozen spel in de catalogus staat.
-        if (dto.GameId is not null && !await _db.Games.AnyAsync(g => g.Id == dto.GameId.Value, ct))
-            throw new ValidationException("The brought game is not in the catalogue.");
+        Game? game = null;
+        if (dto.GameId is Guid gameId)
+            game = await _games.GetByIdAsync(gameId, ct)
+                ?? throw new ValidationException("The brought game is not in the catalogue.");
 
         // Telt lokaal de bevestigde aanmeldingen om te bepalen of er een plek vrij is.
         var confirmedCount = session.Signups.Count(s => s.Status == SignupStatus.Confirmed);
         // Vrije plaats = Confirmed; volle tafel = Waiting. De frontend beslist dit niet zelf.
         var status = confirmedCount < session.Capacity ? SignupStatus.Confirmed : SignupStatus.Waiting;
 
-        // Add markeert dit object als een nieuwe rij voor Entity Framework.
+        // De repository markeert dit object als een nieuwe rij voor Entity Framework.
         // CreatedAt bewaart de aanmeldtijd voor de volgorde op de wachtlijst.
-        _db.Signups.Add(new Signup
+        _signups.Add(new Signup
         {
             Id = Guid.NewGuid(),
             SessionId = session.Id,
             MemberId = memberId,
+            Member = member,
             Status = status,
             CreatedAt = DateTimeOffset.UtcNow,
             GameId = dto.GameId,
+            Game = game,
         });
         // SaveChangesAsync voert de INSERT uit in SQLite; Add alleen slaat nog niets op.
-        await _db.SaveChangesAsync(ct);
+        await _sessions.SaveChangesAsync(ct);
         // Stuur de bijgewerkte gegevens terug zodat de frontend direct kan verversen.
-        return await ToDetailAsync(session, memberId, ct);
+        return ToDetail(session, memberId);
     }
 
     public async Task<SessionDetailDto> CancelSignupAsync(Guid sessionId, Guid memberId, CancellationToken ct)
@@ -183,11 +200,12 @@ public sealed class SessionService
             ?? throw new NotFoundException("This member is not signed up for the session.");
 
         session.Signups.Remove(signup);
+        _signups.Delete(signup);
         // Alleen een bevestigde aanmelding maakt bij afmelden een zitplaats vrij.
         if (signup.Status == SignupStatus.Confirmed) PromoteEarliestWaiting(session);
         // Verwijdert de aanmelding uit de database en slaat een eventuele promotie op.
-        await _db.SaveChangesAsync(ct);
-        return await ToDetailAsync(session, memberId, ct);
+        await _sessions.SaveChangesAsync(ct);
+        return ToDetail(session, memberId);
     }
 
     /// <summary>
@@ -234,12 +252,8 @@ public sealed class SessionService
 
     private async Task<Session> RequireSessionAsync(Guid id, CancellationToken ct)
     {
-        // Haalt één sessie op, inclusief aanmeldingen en de meegenomen spellen.
-        var session = await _db.Sessions
-            .Include(s => s.Signups)
-            .ThenInclude(su => su.Game)
-            .FirstOrDefaultAsync(s => s.Id == id, ct);
-        return session ?? throw new NotFoundException("Session not found.");
+        return await _sessions.GetByIdAsync(id, ct)
+            ?? throw new NotFoundException("Session not found.");
     }
 
     private static void AssertNotCancelled(Session session)
@@ -247,10 +261,10 @@ public sealed class SessionService
         if (session.IsCancelled) throw new ConflictException("This session has been cancelled.");
     }
 
-    private async Task<SessionDetailDto> ToDetailAsync(Session s, Guid currentMemberId, CancellationToken ct)
+    private static SessionDetailDto ToDetail(Session s, Guid currentMemberId)
     {
-        // Haalt alleen de naam van de host op uit de database.
-        var hostName = await _db.Members.Where(m => m.Id == s.HostId).Select(m => m.Name).FirstOrDefaultAsync(ct) ?? "Unknown";
+        // Relaties zijn door de repository opgehaald; DTO-mapping doet geen databasequery.
+        var hostName = s.Host.Name;
         // Bepaalt lokaal het aantal bevestigde deelnemers en de eigen aanmelding.
         var confirmedCount = s.Signups.Count(x => x.Status == SignupStatus.Confirmed);
         var own = s.Signups.FirstOrDefault(x => x.MemberId == currentMemberId);
@@ -259,8 +273,8 @@ public sealed class SessionService
         // Sorteert de al opgehaalde aanmeldingen op status en aanmeldtijd.
         foreach (var x in s.Signups.OrderBy(x => x.Status).ThenBy(x => x.CreatedAt))
         {
-            // Haalt voor deze aanmelding de naam van het lid op uit de database.
-            var memberName = await _db.Members.Where(m => m.Id == x.MemberId).Select(m => m.Name).FirstOrDefaultAsync(ct) ?? "Unknown";
+            // Gebruik het reeds opgehaalde lid, zonder een extra query per deelnemer.
+            var memberName = x.Member.Name;
             GameDto? brought = null;
             if (x.GameId is not null && x.Game is not null)
                 brought = new GameDto(x.Game.Id, x.Game.Title, x.Game.MinPlayers, x.Game.MaxPlayers);

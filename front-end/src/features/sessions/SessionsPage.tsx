@@ -35,11 +35,19 @@ export function SessionsPage({ member }: { member: Member }) {
         </button>
       </div>
 
+      <label className="form-field session-search">
+        <span className="form-label">Search sessions</span>
+        <input className="form-control" type="search" placeholder="Search by title…"
+          value={sessions.search} onChange={(event) => sessions.setSearch(event.target.value)} />
+      </label>
+
       {/* Toon tijdens ophalen een laadmelding en daarna de lijst met sessiekaarten. */}
       {sessions.loading ? (
         <p className="text-muted" role="status">Loading sessions…</p>
       ) : (
-        <SessionList sessions={sessions.summaries} onSelect={sessions.openDetail} />
+        sessions.summaries.length === 0 && sessions.search.trim()
+          ? <p role="status">No sessions match your search.</p>
+          : <SessionList sessions={sessions.summaries} onSelect={sessions.openDetail} />
       )}
 
       {/* Het aanmaakformulier verschijnt alleen als de gebruiker op Host a session klikt. */}

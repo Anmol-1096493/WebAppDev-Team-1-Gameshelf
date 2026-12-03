@@ -8,6 +8,7 @@ import { messageOf } from './sessionUtils'
 // De pagina en losse componenten hoeven hierdoor zelf geen gegevens op te halen.
 export function useSessions() {
   // useState bewaart gegevens tussen renders; een setter laat React de weergave bijwerken.
+  const [search, setSearch] = useState('')
   const [members, setMembers] = useState<Member[]>([])
   const [games, setGames] = useState<Game[]>([])
   const [summaries, setSummaries] = useState<SessionSummary[]>([])
@@ -15,6 +16,7 @@ export function useSessions() {
   const [openSessionId, setOpenSessionId] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [lookupError, setLookupError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [detailLoading, setDetailLoading] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -29,24 +31,35 @@ export function useSessions() {
     detailRequest.current++
   }, [])
 
-  // Een volgnummer voorkomt dat een ouder antwoord nieuwere gegevens overschrijft.
+  // Keuzelijsten laden los van het zoeken: typen haalt niet steeds alle leden en spellen op.
   useEffect(() => {
-    const requestId = ++listRequest.current
-    // Deze drie onafhankelijke aanvragen starten tegelijk; daarna vullen we de state.
-    Promise.all([
-      sessionsApi.listMembers(), sessionsApi.listGames(), sessionsApi.listSessions(),
-    ]).then(([memberList, gameList, sessionList]) => {
-      if (requestId !== listRequest.current) return
+    let ignore = false
+    Promise.all([sessionsApi.listMembers(), sessionsApi.listGames()]).then(([memberList, gameList]) => {
+      if (ignore) return
       setMembers(memberList)
       setGames(gameList)
-      setSummaries(sessionList)
+      setLookupError(null)
     }).catch((e: unknown) => {
-      if (requestId === listRequest.current) setError(messageOf(e))
-    }).finally(() => {
-      if (requestId === listRequest.current) setLoading(false)
+      if (!ignore) setLookupError(messageOf(e))
     })
-    return invalidateRequests
+    return () => { ignore = true; invalidateRequests() }
   }, [refreshVersion, invalidateRequests])
+
+  // Iedere zoekterm of refresh laadt de lijst opnieuw. Late antwoorden worden genegeerd.
+  useEffect(() => {
+    let ignore = false
+    const requestId = ++listRequest.current
+    sessionsApi.listSessions(search).then((list) => {
+      if (ignore || requestId !== listRequest.current) return
+      setSummaries(list)
+      setError(null)
+    }).catch((e: unknown) => {
+      if (!ignore && requestId === listRequest.current) setError(messageOf(e))
+    }).finally(() => {
+      if (!ignore && requestId === listRequest.current) setLoading(false)
+    })
+    return () => { ignore = true }
+  }, [search, refreshVersion])
 
   // Een gewijzigd refreshVersion laat het effect de gegevens opnieuw ophalen.
   function reload() {
@@ -59,7 +72,7 @@ export function useSessions() {
   async function refreshList() {
     const requestId = ++listRequest.current
     try {
-      const list = await sessionsApi.listSessions()
+      const list = await sessionsApi.listSessions(search)
       if (requestId === listRequest.current) setSummaries(list)
     } catch (e) {
       if (requestId === listRequest.current) setError(messageOf(e))
@@ -128,7 +141,7 @@ export function useSessions() {
   }
 
   return {
-    members, games, summaries, detail, openSessionId, creating, error,
+    search, setSearch, members, games, summaries, detail, openSessionId, creating, error: error ?? lookupError,
     loading, detailLoading, busy, reload, openDetail, closeDetail,
     applyDetail, run, openCreate, closeCreate, setOpenSessionId,
   }

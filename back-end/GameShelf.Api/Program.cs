@@ -39,7 +39,9 @@ builder.Services.AddDbContext<GameShelfDbContext>(o => o.UseSqlite(connectionStr
 // Register the generic repository for database operations.
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
-builder.Services.AddScoped<SessionService>();
+// Controllers vragen de service-interface; de service gebruikt repositories.
+builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+builder.Services.AddScoped<ISessionService, SessionService>();
 
 // Register the service that handles shelves.
 builder.Services.AddScoped<ShelfService>();
