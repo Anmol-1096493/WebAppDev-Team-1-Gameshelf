@@ -1,10 +1,12 @@
+
 import { useState } from "react";
 import type { FormEvent } from "react";
-import type { ShelfVisibility } from "../../types/Shelf";
+import type { Shelf, ShelfVisibility } from "../../types/Shelf";
 import "./ShelfForm.css";
 
 type ShelfFormProps = {
   mode?: "create" | "edit";
+  initialShelf?: Shelf;
   onSubmitShelf?: (shelf: {
     name: string;
     description: string;
@@ -14,11 +16,16 @@ type ShelfFormProps = {
 
 export function ShelfForm({
   mode = "create",
+  initialShelf,
   onSubmitShelf,
 }: ShelfFormProps) {
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [visibility, setVisibility] = useState<ShelfVisibility>("Private");
+  const [name, setName] = useState(initialShelf?.name ?? "");
+  const [description, setDescription] = useState(
+    initialShelf?.description ?? ""
+  );
+  const [visibility, setVisibility] = useState<ShelfVisibility>(
+    initialShelf?.isPublic ? "Public" : "Private"
+  );
 
   const isEditMode = mode === "edit";
 

@@ -1,12 +1,26 @@
-import { useState } from "react";
-import { useFetch } from "../../hooks/useFetch";
+
+import { useEffect, useState } from "react";
+import { request, type CollectionRecord } from "../../api";
 import type { CollectionGame, CollectionStatus } from "../../types/CollectionGame";
 import { CollectionList } from "./CollectionList";
+import { collectionGameImages } from "./gameImages";
 import "./CollectionPage.css";
 
 type CollectionPageProps = {
-  onSelectGame?: (id: number) => void;
+  onSelectGame?: (id: string) => void;
 };
+
+// Convert the backend status number to the frontend status text
+function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
+  switch (status) {
+    case 0:
+      return "Not Played";
+    case 1:
+      return "In Progress";
+    case 2:
+      return "Played";
+  }
+}
 
 function EmptyCollectionState() {
   return (
@@ -17,16 +31,63 @@ function EmptyCollectionState() {
   );
 }
 
-// Page component connecting the useFetch hook to the original layout
+// Page component connecting the collection API to the original layout
 export function CollectionPage({ onSelectGame }: CollectionPageProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<CollectionStatus | "All">("All");
+  const [games, setGames] = useState<CollectionGame[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Load games from static JSON mock data
-  const { data: games, loading, error } = useFetch<CollectionGame[], CollectionGame[]>(
-    "/data/games.json",
-    (data) => data
-  );
+  // Load the signed-in member's collection from the backend
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadCollection() {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const records = await request<CollectionRecord[]>("/api/collections");
+
+        // Only update state if this request is still the most recent one
+        if (!ignore) {
+          const mappedGames: CollectionGame[] = records.map((record) => ({
+            id: record.id,
+            gameId: record.gameId,
+            title: record.gameTitle,
+            image: collectionGameImages[record.gameId] ?? "",
+            edition: record.edition,
+            minPlayers: record.minPlayers,
+            maxPlayers: record.maxPlayers,
+            playingTimeMinutes: record.playingTimeMinutes,
+            status: mapStatus(record.status),
+            playCount: record.playCount,
+            rating: record.rating,
+            notes: record.note,
+          }));
+
+          setGames(mappedGames);
+        }
+      } catch (err) {
+        console.error(err);
+        if (!ignore) {
+          setError("Could not load your collection. Please try again.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadCollection();
+
+    // Mark current request as outdated when the component unmounts
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   if (loading) {
     return (
@@ -44,10 +105,8 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
     );
   }
 
-  const allGames = games ?? [];
-
   // Filter games locally based on search and status dropdown
-  const filteredGames = allGames.filter((game) => {
+  const filteredGames = games.filter((game) => {
     const matchesSearch = game.title.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === "All" || game.status === statusFilter;
     return matchesSearch && matchesStatus;
@@ -106,7 +165,7 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
         </div>
       </section>
 
-      {allGames.length === 0 ? (
+      {games.length === 0 ? (
         <EmptyCollectionState />
       ) : (
         <CollectionList games={filteredGames} onSelectGame={onSelectGame} />

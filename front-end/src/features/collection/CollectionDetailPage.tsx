@@ -1,18 +1,203 @@
-import { useFetch } from "../../hooks/useFetch";
-import type { CollectionGameDetail } from "../../types/CollectionGame";
+
+import { useEffect, useState } from "react";
+import { request, type CollectionRecord, type Game } from "../../api";
+import type {
+  CollectionGame,
+  CollectionGameDetail,
+  CollectionStatus,
+} from "../../types/CollectionGame";
+import { collectionGameImages } from "./gameImages";
+import { CollectionRecordForm } from "./CollectionRecordForm";
 import "./CollectionDetailPage.css";
+
+// Convert the backend status number to the frontend status text
+function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
+  switch (status) {
+    case 0:
+      return "Not Played";
+    case 1:
+      return "In Progress";
+    case 2:
+      return "Played";
+  }
+}
+
+// Convert the frontend status text to the backend status number
+function mapStatusToNumber(status: CollectionStatus): number {
+  switch (status) {
+    case "Not Played":
+      return 0;
+    case "In Progress":
+      return 1;
+    case "Played":
+      return 2;
+  }
+}
 
 type CollectionDetailPageProps = {
   gameId?: number | string;
+  onDeleted: () => void;
 };
 
-// Detail page fetching single game specs and metadata
-export function CollectionDetailPage({ gameId = 1 }: CollectionDetailPageProps) {
-  // Use mock json file created in step 2
-  const { data: game, loading, error } = useFetch<CollectionGameDetail, CollectionGameDetail>(
-    `/data/game-detail-${gameId}.json`,
-    (data) => data
-  );
+// Detail page fetching a collection record from the backend
+export function CollectionDetailPage({
+  gameId,
+  onDeleted,
+}: CollectionDetailPageProps) {
+  const [game, setGame] = useState<CollectionGameDetail | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [games, setGames] = useState<Game[]>([]);
+
+  // Load the selected collection record from the backend
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadGame() {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const records = await request<CollectionRecord[]>("/api/collections");
+        const record = records.find((item) => item.id === String(gameId));
+
+        if (!ignore) {
+          if (!record) {
+            setGame(null);
+          } else {
+            setGame({
+              id: record.id,
+              gameId: record.gameId,
+              title: record.gameTitle,
+              image: collectionGameImages[record.gameId] ?? "",
+              edition: record.edition,
+              minPlayers: record.minPlayers,
+              maxPlayers: record.maxPlayers,
+              playingTimeMinutes: record.playingTimeMinutes,
+              status: mapStatus(record.status),
+              playCount: record.playCount,
+              rating: record.rating,
+              notes: record.note,
+              owner: "You",
+              players: "Not available",
+              time: "Not available",
+            });
+          }
+        }
+      } catch (err) {
+        console.error(err);
+        if (!ignore) {
+          setError("Could not load game details. Please try again.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadGame();
+
+    // Mark current request as outdated when the component unmounts
+    return () => {
+      ignore = true;
+    };
+  }, [gameId]);
+
+  // Load games for the edit form
+  useEffect(() => {
+    async function loadGames() {
+      try {
+        const records = await request<Game[]>("/api/games");
+        setGames(records);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Could not load games."
+        );
+      }
+    }
+
+    loadGames();
+  }, []);
+
+  async function handleUpdateRecord(record: {
+    gameId: string;
+    status: CollectionStatus;
+    playCount: number;
+    rating: number | null;
+    notes: string;
+  }) {
+    if (!game) return;
+
+    try {
+      setSaving(true);
+      setError(null);
+
+      await request<unknown>(`/api/collections/${game.id}`, {
+        method: "PUT",
+        body: JSON.stringify({
+          status: mapStatusToNumber(record.status),
+          playCount: record.playCount,
+          rating: record.rating,
+          note: record.notes,
+        }),
+      });
+
+      const updatedRecord: CollectionGame = {
+        ...game,
+        status: record.status,
+        playCount: record.playCount,
+        rating: record.rating,
+        notes: record.notes,
+      };
+
+      setGame({
+        ...game,
+        ...updatedRecord,
+      });
+
+      setEditing(false);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not update collection record."
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDeleteRecord() {
+    if (!game || deleting) return;
+
+    const confirmed = window.confirm(
+      `Are you sure you want to remove "${game.title}" from your collection?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeleting(true);
+      setError(null);
+
+      await request<unknown>(`/api/collections/${game.id}`, {
+        method: "DELETE",
+      });
+
+      onDeleted();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not remove game from collection."
+      );
+      setDeleting(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -28,7 +213,37 @@ export function CollectionDetailPage({ gameId = 1 }: CollectionDetailPageProps) 
         <a href="/collections" className="collection-detail-back-link">
           ← Back to My Collection
         </a>
-        <p className="alert alert--error">{error ?? "Game not found."}</p>
+        <p className="alert alert--error">
+          {error ?? "Game not found."}
+        </p>
+      </main>
+    );
+  }
+
+  if (editing) {
+    return (
+      <main className="collection-detail-page">
+        <a
+          href="#"
+          className="collection-detail-back-link"
+          onClick={(event) => {
+            event.preventDefault();
+            setEditing(false);
+          }}
+        >
+          ← Back to game details
+        </a>
+
+        {saving && <p role="status">Saving changes...</p>}
+
+        <CollectionRecordForm
+          mode="edit"
+          games={games}
+          loadingGames={saving}
+          gameError={error}
+          initialRecord={game}
+          onSubmitRecord={handleUpdateRecord}
+        />
       </main>
     );
   }
@@ -63,12 +278,12 @@ export function CollectionDetailPage({ gameId = 1 }: CollectionDetailPageProps) 
 
             <div>
               <dt>Players</dt>
-              <dd>{game.players}</dd>
+              <dd>{game.minPlayers}–{game.maxPlayers}</dd>
             </div>
 
             <div>
-              <dt>Time</dt>
-              <dd>{game.time}</dd>
+              <dt>Playing time</dt>
+              <dd>{game.playingTimeMinutes} minutes</dd>
             </div>
           </dl>
 
@@ -91,6 +306,23 @@ export function CollectionDetailPage({ gameId = 1 }: CollectionDetailPageProps) 
           <div className="collection-detail-notes">
             <h2>Notes</h2>
             <p>{game.notes}</p>
+          </div>
+
+          <div className="collection-detail-actions">
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+            >
+              Edit Collection Record
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDeleteRecord}
+              disabled={deleting}
+            >
+              {deleting ? "Removing..." : "Delete from Collection"}
+            </button>
           </div>
         </div>
       </section>

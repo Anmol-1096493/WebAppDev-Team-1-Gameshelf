@@ -2,7 +2,7 @@ import type { CollectionGame } from "../../types/CollectionGame";
 
 type CollectionCardProps = {
   game: CollectionGame;
-  onSelect?: (id: number) => void;
+  onSelect?: (id: string) => void;
 };
 
 // Single game card keeping original classes and layout
@@ -32,6 +32,12 @@ export function CollectionCard({ game, onSelect }: CollectionCardProps) {
         </div>
 
         <div className="collection-game-meta">
+          <span>
+            <strong>Players:</strong> {game.minPlayers}–{game.maxPlayers}
+          </span>
+          <span>
+            <strong>Playing time:</strong> {game.playingTimeMinutes} minutes
+          </span>
           <span>
             <strong>Plays:</strong> {game.playCount}
           </span>
