@@ -1,4 +1,4 @@
-import type { LendingBox } from '../data/lendingBoxes'
+import type { LendingBox } from '../features/lending/lendingApi'
 import '../features/lending/LendingPages.css'
 
 type BoxDetailPageProps = {
@@ -12,7 +12,7 @@ function BoxDetailPage({ box }: BoxDetailPageProps) {
 
       <div className="box-detail">
         <div className="box-detail__visual card">
-          <img src={box.cover} alt={`${box.game} box`} />
+          {box.cover ? <img src={box.cover} alt={`${box.game} box`} /> : <span>Cover unavailable</span>}
         </div>
 
         <div className="box-detail__content">
