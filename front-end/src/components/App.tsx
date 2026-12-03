@@ -7,10 +7,8 @@ import LoginPage from '../features/auth/LoginPage'
 import { HomePage } from '../features/home/HomePage'
 import { PublicLayout } from '../features/home/PublicLayout'
 import { auth, clearToken, type Member } from '../api.ts'
-import BoxDetailPage from '../pages/BoxDetailPage'
-import LendingListPage from '../features/lending/LendingListPage.tsx'
+import LendingBrowsePage from '../features/lending/LendingBrowsePage'
 import LendingWorkflowPage from '../features/lending/LendingWorkflowPage.tsx'
-import { lendingBoxes } from '../data/lendingBoxes'
 import WishlistPage from '../features/wishlist/WishlistPage.tsx'
 import WishlistDetailsPage from '../features/wishlist/WishlistDetailsPage.tsx'
 import TradeOfferFormPage from '../features/trading/TradeOfferFormPage.tsx'
@@ -107,7 +105,6 @@ function App() {
     route === 'home' || route === 'login' ? '/sessions' : path,
   )
   const boxId = path.match(/^\/lending\/boxes\/([^/]+)\/?$/)?.[1]
-  const selectedBox = lendingBoxes.find((box) => box.id === boxId)
   const [member, setMember] = useState<Member | null>(null)
   const [authChecked, setAuthChecked] = useState(() => !localStorage.getItem('gameshelf.token'))
 
@@ -209,10 +206,8 @@ function App() {
       ) : route === 'lending' ? (
         /^\/lending\/(offer|requests|loans)\/?$/.test(path) ? (
           <LendingWorkflowPage key={path} view={path.split('/')[2]} />
-        ) : selectedBox ? (
-          <BoxDetailPage box={selectedBox} />
         ) : (
-          <LendingListPage />
+          <LendingBrowsePage key={path} boxId={boxId} />
         )
       ) : route === 'wishlists' ? (
         <WishlistPage />

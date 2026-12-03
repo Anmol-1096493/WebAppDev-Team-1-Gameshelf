@@ -1,12 +1,11 @@
 import { useMemo, useState } from 'react'
-import type { BoxCondition } from '../../data/lendingBoxes.ts'
-import { lendingBoxes } from '../../data/lendingBoxes.ts'
+import type { BoxCondition, LendingBox } from './lendingApi'
 import './LendingPages.css'
 
 type AvailabilityFilter = 'all' | 'available' | 'unavailable'
 type ConditionFilter = 'all' | BoxCondition
 
-function LendingListPage() {
+function LendingListPage({ boxes }: { boxes: LendingBox[] }) {
   const [query, setQuery] = useState('')
   const [availability, setAvailability] = useState<AvailabilityFilter>('all')
   const [condition, setCondition] = useState<ConditionFilter>('all')
@@ -14,7 +13,7 @@ function LendingListPage() {
   const filteredBoxes = useMemo(() => {
     const normalisedQuery = query.trim().toLowerCase()
 
-    return lendingBoxes.filter((box) => {
+    return boxes.filter((box) => {
       const matchesSearch =
         normalisedQuery.length === 0 ||
         box.game.toLowerCase().includes(normalisedQuery) ||
@@ -27,7 +26,7 @@ function LendingListPage() {
 
       return matchesSearch && matchesAvailability && matchesCondition
     })
-  }, [availability, condition, query])
+  }, [availability, boxes, condition, query])
 
   const resetFilters = () => {
     setQuery('')
@@ -108,7 +107,7 @@ function LendingListPage() {
           {filteredBoxes.map((box) => (
             <article className="lending-card card" key={box.id}>
               <a className="lending-card__cover-link" href={`/lending/boxes/${box.id}`}>
-                <img className="lending-card__cover" src={box.cover} alt={`${box.game} box`} />
+                {box.cover ? <img className="lending-card__cover" src={box.cover} alt={`${box.game} box`} /> : <span>Cover unavailable</span>}
               </a>
               <div className="lending-card__body">
                 <div className="lending-card__status-row">
