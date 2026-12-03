@@ -8,6 +8,7 @@ import { PublicLayout } from '../features/home/PublicLayout'
 import { auth, clearToken, type Member } from '../api.ts'
 import BoxDetailPage from '../pages/BoxDetailPage'
 import LendingListPage from '../features/lending/LendingListPage.tsx'
+import LendingWorkflowPage from '../features/lending/LendingWorkflowPage.tsx'
 import { lendingBoxes } from '../data/lendingBoxes'
 import WishlistPage from '../features/wishlist/WishlistPage.tsx'
 import WishlistDetailsPage from '../features/wishlist/WishlistDetailsPage.tsx'
@@ -200,7 +201,9 @@ function App() {
       ) : route === 'sessions' ? (
         <SessionsPage member={member} />
       ) : route === 'lending' ? (
-        selectedBox ? (
+        /^\/lending\/(offer|requests|loans)\/?$/.test(path) ? (
+          <LendingWorkflowPage key={path} view={path.split('/')[2]} />
+        ) : selectedBox ? (
           <BoxDetailPage box={selectedBox} />
         ) : (
           <LendingListPage />
