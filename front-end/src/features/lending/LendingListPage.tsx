@@ -45,9 +45,11 @@ function LendingListPage() {
             Discover physical boxes that club members are happy to lend.
           </p>
         </div>
-        <button className="button button--primary" type="button">
-          Offer a box
-        </button>
+        <div className="cluster">
+          <a className="button button--secondary" href="/lending/requests">Incoming requests</a>
+          <a className="button button--secondary" href="/lending/loans">Loan details</a>
+          <a className="button button--primary" href="/lending/offer">Offer a box</a>
+        </div>
       </div>
 
       <form className="lending-filters card" role="search" onSubmit={(event) => event.preventDefault()}>

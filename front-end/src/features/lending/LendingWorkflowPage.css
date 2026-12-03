@@ -1,0 +1,14 @@
+.lending-workflow__form {
+  max-width: 40rem;
+  overflow: visible;
+}
+
+.lending-workflow__form h2,
+.lending-workflow__form p {
+  margin-bottom: 0;
+}
+
+.lending-workflow__requests {
+  padding: 0;
+  list-style: none;
+}
