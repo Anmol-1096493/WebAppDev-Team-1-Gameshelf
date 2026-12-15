@@ -113,3 +113,21 @@
     text-align: center;
   }
 }
+/* Gedeelde game-afbeeldingen */
+.wishlist-details-cover > img {
+  display: block;
+  width: 100%;
+  max-height: 380px;
+  object-fit: contain;
+  min-width: 0;
+}
+.wishlist-details-cover > span {
+  font-size: 0.875rem;
+}
+.wishlist-details-cover {
+  background: #f4f4f4;
+  padding: 1rem;
+}
+@media (max-width: 768px) {
+  .wishlist-details-cover > img { max-height: 220px; }
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="340" viewBox="0 0 250 340">
+  <rect width="250" height="340" rx="8" fill="#526f7c"/>
+  <rect x="9" y="9" width="232" height="322" rx="4" fill="none" stroke="#e5c475" opacity=".45"/>
+  <circle cx="125" cy="218" r="83" fill="#91aaa4"/>
+  <path d="M28 240Q65 144 135 205Q166 152 219 176Q190 245 145 254Q80 273 28 240Z" fill="#e8dbb8"/>
+  <path d="M49 218Q76 140 135 205Q98 243 49 218Z" fill="#344e5c"/>
+  <circle cx="194" cy="185" r="4" fill="#243d48"/>
+  <path d="M216 176L237 189L212 194Z" fill="#e5c475"/>
+  <path d="M0 310Q90 270 250 310V340H0Z" fill="#344e5c"/>
+  <text x="125" y="66" fill="#e5c475" text-anchor="middle" font-family="Georgia,serif" font-size="30" letter-spacing="1">Wingspan</text>
+  <text x="125" y="99" fill="#e5c475" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.6">VOGELS &amp; NATUUR</text>
+</svg>

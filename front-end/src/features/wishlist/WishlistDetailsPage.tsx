@@ -1,22 +1,10 @@
+import { collectionGameImages } from '../collection/gameImages'
 import { useEffect, useState } from 'react'
 import {
   wishlistApi,
   type WishlistItem,
 } from './wishlistApi.ts'
 import './WishlistDetailsPage.css'
-
-// Emoji's voor bekende bordspellen.
-const gameEmojis: Record<string, string> = {
-  'Ark Nova': '🦁',
-  'Spirit Island': '🏝️',
-  'Terraforming Mars': '🪐',
-  Wingspan: '🪶',
-  Catan: '🏔️',
-  Azul: '🟦',
-  'Ticket to Ride': '🚂',
-  Cascadia: '🌲',
-  Carcassonne: '🏰',
-}
 
 // Zet de numerieke prioriteit om naar tekst.
 function getPriorityLabel(priority: number): string {
@@ -109,8 +97,7 @@ export default function WishlistDetailsPage() {
     )
   }
 
-  // Bepaal de emoji en prioriteit.
-  const emoji = gameEmojis[item.gameTitle] ?? '🎲'
+  // Bepaal de prioriteit.
   const priorityLabel = getPriorityLabel(item.priority)
 
   return (
@@ -137,9 +124,10 @@ export default function WishlistDetailsPage() {
       <article className="card wishlist-details-card">
         <div
           className="wishlist-details-cover"
-          aria-hidden="true"
         >
-          {emoji}
+          {collectionGameImages[item.gameId] ? (
+            <img src={collectionGameImages[item.gameId]} alt="" />
+          ) : <span>Cover unavailable</span>}
         </div>
 
         <div className="wishlist-details-content">

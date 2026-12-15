@@ -1,3 +1,4 @@
+import { collectionGameImages } from '../collection/gameImages'
 import { useCallback, useEffect, useState } from 'react'
 import {
   tradingApi,
@@ -236,6 +237,9 @@ export default function TradeOffersPage() {
                 <div className="trade-offer-exchange">
                   <div>
                     <span>Offered Game</span>
+                    {collectionGameImages[offer.offeredGameId] ? (
+                      <img className="trade-offer-game-cover" src={collectionGameImages[offer.offeredGameId]} alt="" />
+                    ) : <span>Cover unavailable</span>}
                     <strong>{offer.offeredGameTitle}</strong>
                   </div>
 
@@ -248,6 +252,9 @@ export default function TradeOffersPage() {
 
                   <div>
                     <span>Requested Return Game</span>
+                    {collectionGameImages[offer.requestedGameId] ? (
+                      <img className="trade-offer-game-cover" src={collectionGameImages[offer.requestedGameId]} alt="" />
+                    ) : <span>Cover unavailable</span>}
                     <strong>{offer.requestedGameTitle}</strong>
                   </div>
                 </div>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="340" viewBox="0 0 250 340">
+  <rect width="250" height="340" rx="8" fill="#3c465d"/>
+  <rect x="9" y="9" width="232" height="322" rx="4" fill="none" stroke="#e5c475" opacity=".45"/>
+  <circle cx="125" cy="210" r="83" fill="#7a8293"/>
+  <path d="M65 170L125 146L185 170V232Q170 280 125 306Q80 280 65 232Z" fill="#b39a69"/>
+  <path d="M125 165L170 183V232Q155 270 125 286Z" fill="#8d764f"/>
+  <path d="M117 178H133V258H117Z M94 235H156V248H94Z" fill="#efe0b7"/>
+  <text x="125" y="66" fill="#e5c475" text-anchor="middle" font-family="Georgia,serif" font-size="30" letter-spacing="1">Avalon</text>
+  <text x="125" y="99" fill="#e5c475" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.6">RIDDERS &amp; GEHEIMEN</text>
+</svg>

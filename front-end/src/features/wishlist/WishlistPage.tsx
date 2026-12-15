@@ -1,3 +1,4 @@
+import { collectionGameImages } from '../collection/gameImages'
 import { useEffect, useState } from 'react'
 import { request, type Game } from '../../api.ts'
 import WishlistItemModal, {
@@ -14,82 +15,11 @@ export type WishlistItem = {
   priority: 'High' | 'Medium' | 'Low'
   notes: string
   isFulfilled: boolean
-  emoji: string
+  gameId: string
 }
 
 type DisplayWishlistItem = Omit<WishlistItem, 'id'> & {
   id: string | number
-}
-
-// Bestaande demo items blijven beschikbaar voor andere pagina's
-export const wishlistItems: WishlistItem[] = [
-  {
-    id: 1,
-    memberName: 'Emma',
-    gameTitle: 'Ark Nova',
-    priority: 'High',
-    notes: 'Looking for the English edition, preferably in good condition.',
-    isFulfilled: false,
-    emoji: '🦁',
-  },
-  {
-    id: 2,
-    memberName: 'Noah',
-    gameTitle: 'Spirit Island',
-    priority: 'Medium',
-    notes: 'Would love to try this cooperative board game.',
-    isFulfilled: false,
-    emoji: '🏝️',
-  },
-  {
-    id: 3,
-    memberName: 'Sophie',
-    gameTitle: 'Terraforming Mars',
-    priority: 'Low',
-    notes: 'Found a copy through another member!',
-    isFulfilled: true,
-    emoji: '🪐',
-  },
-  {
-    id: 4,
-    memberName: 'Emma',
-    gameTitle: 'Wingspan',
-    priority: 'High',
-    notes: 'Preferably complete with all original components and the rulebook.',
-    isFulfilled: false,
-    emoji: '🪶',
-  },
-  {
-    id: 5,
-    memberName: 'Liam',
-    gameTitle: 'Catan',
-    priority: 'Medium',
-    notes: 'Looking for a complete English edition. A slightly damaged box is fine as long as all the pieces are included.',
-    isFulfilled: true,
-    emoji: '🏔️',
-  },
-  {
-    id: 6,
-    memberName: 'Olivia',
-    gameTitle: 'Azul',
-    priority: 'Low',
-    notes: 'The original Azul game would be great.',
-    isFulfilled: false,
-    emoji: '🟦',
-  },
-]
-
-// Dit object koppelt elke bekende gametitel aan een emoji.
-const gameEmojis: Record<string, string> = {
-  'Ark Nova': '🦁',
-  'Spirit Island': '🏝️',
-  'Terraforming Mars': '🪐',
-  Wingspan: '🪶',
-  Catan: '🏔️',
-  Azul: '🟦',
-  'Ticket to Ride': '🚂',
-  Cascadia: '🌲',
-  Carcassonne: '🏰',
 }
 
 // Zet backendgegevens om naar het bestaande frontendformaat.
@@ -109,7 +39,7 @@ function convertWishlistItem(
     priority: priorities[item.priority] ?? 'Low',
     notes: item.note,
     isFulfilled: item.isFulfilled,
-    emoji: gameEmojis[item.gameTitle] ?? '🎲',
+    gameId: item.gameId,
   }
 }
 
@@ -523,12 +453,12 @@ export default function WishlistPage() {
               className="card wishlist-card"
               key={item.id}
             >
-              {/* Emoji */}
               <div
                 className="wishlist-card-cover"
-                aria-hidden="true"
               >
-                {item.emoji}
+                {collectionGameImages[item.gameId] ? (
+                  <img src={collectionGameImages[item.gameId]} alt="" />
+                ) : <span>Cover unavailable</span>}
               </div>
 
               {/* Titel en eigenaar */}

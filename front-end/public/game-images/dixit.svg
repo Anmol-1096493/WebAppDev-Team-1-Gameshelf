@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="340" viewBox="0 0 250 340">
+  <rect width="250" height="340" rx="8" fill="#735675"/>
+  <rect x="9" y="9" width="232" height="322" rx="4" fill="none" stroke="#e5c475" opacity=".45"/>
+  <circle cx="179" cy="160" r="36" fill="#e5c475" opacity=".8"/>
+  <path d="M0 279Q65 175 140 260Q200 190 250 260V340H0Z" fill="#a8879c"/>
+  <path d="M0 310Q100 240 250 305V340H0Z" fill="#493b59"/>
+  <ellipse cx="118" cy="269" rx="29" ry="38" fill="#f0ddba"/>
+  <ellipse cx="105" cy="222" rx="9" ry="32" fill="#f0ddba"/>
+  <ellipse cx="131" cy="219" rx="9" ry="35" fill="#f0ddba"/>
+  <circle cx="129" cy="255" r="3" fill="#493b59"/>
+  <text x="125" y="66" fill="#e5c475" text-anchor="middle" font-family="Georgia,serif" font-size="30" letter-spacing="1">Dixit</text>
+  <text x="125" y="99" fill="#e5c475" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" letter-spacing="1.6">VERHALEN &amp; FANTASIE</text>
+</svg>

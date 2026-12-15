@@ -156,3 +156,15 @@
     text-align: center;
   }
 }
+
+/* Gedeelde game-afbeeldingen */
+.trade-form-offered > img {
+  display: block;
+  width: 96px;
+  max-height: 96px;
+  object-fit: contain;
+  min-width: 0;
+}
+.trade-form-offered > span {
+  font-size: 0.875rem;
+}

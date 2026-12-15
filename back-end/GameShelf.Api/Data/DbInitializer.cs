@@ -59,13 +59,13 @@ public static class DbInitializer
             ("Catan", "Kosmos", 2015, "Strategy", 3, 4, 90, "catan.svg"),
             ("Codenames", "Czech Games Edition", 2015, "Party", 4, 8, 15, "codenames.svg"),
             ("Ticket to Ride", "Days of Wonder", 2004, "Family", 2, 5, 60, "ticket-to-ride.svg"),
-            ("Dixit", "Libellud", 2008, "Party", 3, 6, 30, null),
-            ("Avalon", "Indie Boards & Cards", 2012, "Social deduction", 5, 10, 30, null),
+            ("Dixit", "Libellud", 2008, "Party", 3, 6, 30, "dixit.svg"),
+            ("Avalon", "Indie Boards & Cards", 2012, "Social deduction", 5, 10, 30, "avalon.svg"),
             ("Azul", "Next Move Games", 2017, "Abstract", 2, 4, 45, "azul.svg"),
             ("Carcassonne", "Hans im Gluck", 2021, "Family", 2, 5, 45, "carcassonne.svg"),
             ("Splendor", "Space Cowboys", 2014, "Strategy", 2, 4, 30, "splendor.svg"),
-            ("Cascadia", "Flatout Games", 2021, "Family", 1, 4, 45, null),
-            ("Wingspan", "Stonemaier Games", 2019, "Strategy", 1, 5, 70, null)
+            ("Cascadia", "Flatout Games", 2021, "Family", 1, 4, 45, "cascadia.svg"),
+            ("Wingspan", "Stonemaier Games", 2019, "Strategy", 1, 5, 70, "wingspan.svg")
         };
         for (var i = 0; i < definitions.Length; i++)
         {

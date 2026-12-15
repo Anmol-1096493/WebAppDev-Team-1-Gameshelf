@@ -1,3 +1,4 @@
+import { collectionGameImages } from '../collection/gameImages'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   wishlistApi,
@@ -10,17 +11,6 @@ import './TradeOfferFormPage.css'
 interface CatalogueGame {
   id: string
   title: string
-}
-
-const gameEmojis: Record<string, string> = {
-  'Ark Nova': '🦁',
-  'Spirit Island': '🏝️',
-  'Terraforming Mars': '🪐',
-  Wingspan: '🪶',
-  Catan: '🏔️',
-  Azul: '🟦',
-  'Ticket to Ride': '🚂',
-  Carcassonne: '🏰',
 }
 
 export default function TradeOfferFormPage() {
@@ -180,7 +170,6 @@ export default function TradeOfferFormPage() {
     )
   }
 
-  const emoji = gameEmojis[item.gameTitle] ?? '🎲'
 
   return (
     <section
@@ -220,9 +209,9 @@ export default function TradeOfferFormPage() {
           <h2>1. Game You Are Offering</h2>
 
           <div className="trade-form-offered">
-            <span aria-hidden="true">
-              {emoji}
-            </span>
+            {collectionGameImages[item.gameId] ? (
+            <img src={collectionGameImages[item.gameId]} alt="" />
+          ) : <span>Cover unavailable</span>}
 
             <div>
               <strong>{item.gameTitle}</strong>
