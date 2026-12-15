@@ -27,9 +27,9 @@ function convertWishlistItem(
   item: ApiWishlistItem
 ): DisplayWishlistItem {
   const priorities: Record<number, WishlistItem['priority']> = {
-    0: 'Low',
+    0: 'High',
     1: 'Medium',
-    2: 'High',
+    2: 'Low',
   }
 
   return {
@@ -247,9 +247,9 @@ export default function WishlistPage() {
     setSaveError('')
 
     const priorityValue = {
-      Low: 0,
+      High: 0,
       Medium: 1,
-      High: 2,
+      Low: 2,
     }[draft.priority]
 
     try {
@@ -453,6 +453,7 @@ export default function WishlistPage() {
               className="card wishlist-card"
               key={item.id}
             >
+              {/* Game-afbeelding uit de gedeelde collectie */}
               <div
                 className="wishlist-card-cover"
               >

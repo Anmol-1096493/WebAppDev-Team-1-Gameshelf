@@ -9,9 +9,9 @@ import './WishlistDetailsPage.css'
 // Zet de numerieke prioriteit om naar tekst.
 function getPriorityLabel(priority: number): string {
   const priorities: Record<number, string> = {
-    0: 'Low',
+    0: 'High',
     1: 'Medium',
-    2: 'High',
+    2: 'Low',
   }
 
   return priorities[priority] ?? 'Unknown'
