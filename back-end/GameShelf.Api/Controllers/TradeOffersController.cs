@@ -227,19 +227,27 @@ public sealed class TradeOffersController(
 
         offer.WishlistItem.IsFulfilled = true;
 
-        // Annuleer andere open aanbiedingen van dezelfde
+        // Annuleer concurrerende aanbiedingen voor hetzelfde wishlist-item.
+        // Behoud ook de bestaande regel voor dezelfde verzender en hetzelfde spel.
         var otherOffers = await db.TradeOffers
-            .Include(o => o.WishlistItem)
             .Where(o =>
                 o.Id != offer.Id &&
-                o.OfferedById == offer.OfferedById &&
-                o.WishlistItem.GameId == offer.WishlistItem.GameId &&
-                o.Status == TradeOfferStatus.Open)
+                o.Status == TradeOfferStatus.Open &&
+                (o.WishlistItemId == offer.WishlistItemId ||
+                 (o.OfferedById == offer.OfferedById &&
+                  o.WishlistItem.GameId == offer.WishlistItem.GameId)))
             .ToListAsync(ct);
+
+        var validityDays = await GetValidityDays(ct);
+        var now = DateTimeOffset.UtcNow;
 
         foreach (var other in otherOffers)
         {
-            other.Status = TradeOfferStatus.Cancelled;
+            // Verlopen aanbiedingen behouden hun afgeleide EXPIRED-status.
+            if (other.CreatedAt.AddDays(validityDays) > now)
+            {
+                other.Status = TradeOfferStatus.Cancelled;
+            }
         }
 
         await db.SaveChangesAsync(ct);
