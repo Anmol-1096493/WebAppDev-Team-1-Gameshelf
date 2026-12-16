@@ -112,7 +112,8 @@ public sealed class TradeOffersController(
             RequestedGameId: requestedGame.Id,
             RequestedGameTitle: requestedGame.Title,
             CreatedAt: offer.CreatedAt,
-            Status: offer.Status
+            Status: offer.Status,
+            ExpiresAt: offer.CreatedAt.AddDays(await GetValidityDays(ct))
         );
 
         return StatusCode(201, result);
@@ -137,9 +138,11 @@ public sealed class TradeOffersController(
             .Where(o => o.OfferedById == CurrentMemberId)
             .ToListAsync(ct);
 
+        var validityDays = await GetValidityDays(ct);
+
         return Ok(offers
             .OrderByDescending(o => o.CreatedAt)
-            .Select(ToDto)
+            .Select(o => ToDto(o, validityDays))
             .ToList());
     }
 
@@ -162,9 +165,11 @@ public sealed class TradeOffersController(
             .Where(o => o.WishlistItem.OwnerId == CurrentMemberId)
             .ToListAsync(ct);
 
+        var validityDays = await GetValidityDays(ct);
+
         return Ok(offers
             .OrderByDescending(o => o.CreatedAt)
-            .Select(ToDto)
+            .Select(o => ToDto(o, validityDays))
             .ToList());
     }
 
@@ -240,7 +245,7 @@ public sealed class TradeOffersController(
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
 
-        return Ok(ToDto(offer));
+        return Ok(ToDto(offer, await GetValidityDays(ct)));
     }
 
     // POST /api/trade-offers/{id}/reject
@@ -285,7 +290,7 @@ public sealed class TradeOffersController(
 
         await db.SaveChangesAsync(ct);
 
-        return Ok(ToDto(offer));
+        return Ok(ToDto(offer, await GetValidityDays(ct)));
     }
 
     // POST /api/trade-offers/{id}/cancel
@@ -330,7 +335,7 @@ public sealed class TradeOffersController(
 
         await db.SaveChangesAsync(ct);
 
-        return Ok(ToDto(offer));
+        return Ok(ToDto(offer, await GetValidityDays(ct)));
     }
 
     private async Task<TradeOffer?> FindOffer(
@@ -352,18 +357,21 @@ public sealed class TradeOffersController(
         TradeOffer offer,
         CancellationToken ct)
     {
+        return DateTimeOffset.UtcNow >=
+            offer.CreatedAt.AddDays(await GetValidityDays(ct));
+    }
+
+    private async Task<int> GetValidityDays(CancellationToken ct)
+    {
         var policy = await db.ClubPolicies
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.Id == 1, ct);
 
-        var validityDays = policy?.OfferValidityDays ?? 14;
-
-        return DateTimeOffset.UtcNow >=
-            offer.CreatedAt.AddDays(validityDays);
+        return policy?.OfferValidityDays ?? 14;
     }
 
     // Zet een databaseobject om naar een DTO.
-    private static TradeOfferDto ToDto(TradeOffer offer)
+    private static TradeOfferDto ToDto(TradeOffer offer, int validityDays)
     {
         return new TradeOfferDto(
             Id: offer.Id,
@@ -377,7 +385,8 @@ public sealed class TradeOffersController(
             RequestedGameId: offer.RequestedGameId,
             RequestedGameTitle: offer.RequestedGame.Title,
             CreatedAt: offer.CreatedAt,
-            Status: offer.Status
+            Status: offer.Status,
+            ExpiresAt: offer.CreatedAt.AddDays(validityDays)
         );
     }
 }

@@ -27,6 +27,7 @@ export interface TradeOffer {
   requestedGameId: string
   requestedGameTitle: string
 
+  expiresAt: string
   createdAt: string
   status: TradeOfferStatus
 }

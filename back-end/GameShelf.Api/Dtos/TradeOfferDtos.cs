@@ -19,5 +19,6 @@ public sealed record TradeOfferDto(
     Guid RequestedGameId,
     string RequestedGameTitle,
     DateTimeOffset CreatedAt,
-    TradeOfferStatus Status
+    TradeOfferStatus Status,
+    DateTimeOffset ExpiresAt
 );

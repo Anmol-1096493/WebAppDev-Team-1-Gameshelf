@@ -40,6 +40,12 @@ function getErrorMessage(error: unknown): string {
 }
 
 export default function TradeOffersPage() {
+  const [now, setNow] = useState(Date.now)
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
   const [tab, setTab] = useState<OfferTab>('incoming')
   // Aanbiedingen uit de database.
   const [receivedOffers, setReceivedOffers] = useState<TradeOffer[]>([])
@@ -196,11 +202,13 @@ export default function TradeOffersPage() {
       {!loading && (
         <div className="trade-offers-list">
           {visibleOffers.map((offer) => {
-            const displayStatus = getStatusLabel(offer.status)
+            const expired = offer.status === TradeOfferStatus.Open &&
+              now >= new Date(offer.expiresAt).getTime()
+            const displayStatus = expired ? 'EXPIRED' : getStatusLabel(offer.status)
 
             // Alleen open aanbiedingen krijgen actieknoppen.
             const canAct =
-              offer.status === TradeOfferStatus.Open
+              offer.status === TradeOfferStatus.Open && !expired
 
             // geen dubbel klikken tijdens een API-aanroep.
             const isBusy = busyOfferId !== null
@@ -260,7 +268,7 @@ export default function TradeOffersPage() {
                 </div>
 
                 <p className="trade-offer-date text-muted">
-                  Created: {formatDate(offer.createdAt)}
+                  Created: {formatDate(offer.createdAt)} · Expires: {formatDate(offer.expiresAt)}
                 </p>
 
                 {canAct && (
