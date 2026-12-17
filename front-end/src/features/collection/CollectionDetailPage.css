@@ -1,6 +1,6 @@
 
 .collection-detail-page {
-  width: min(1000px, 100%);
+  width: min(1100px, 100%);
   margin: 0 auto;
   padding: 1rem;
 }
@@ -10,14 +10,33 @@
    ======================================== */
 
 .collection-detail-back-link {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-bottom: 1.5rem;
+  padding: 0.8rem 1.25rem;
+  border: none;
+  border-radius: 10px;
+  background: var(--color-primary, #6255d9);
+  color: #ffffff;
   font-weight: 700;
   text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.collection-detail-back-link {
+  margin-left: max(0px, calc((100% - 720px) / 2));
 }
 
 .collection-detail-back-link:hover {
-  text-decoration: underline;
+  background: var(--color-primary-hover, #5144c4);
+  transform: translateY(-2px);
+  text-decoration: none;
+}
+
+.collection-detail-back-link:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
 }
 
 /* ========================================
@@ -28,10 +47,10 @@
   display: grid;
   grid-template-columns: 1fr;
   overflow: hidden;
-  border: 1px solid #dedede;
-  border-radius: 16px;
+  border: 1px solid #e5e5e5;
+  border-radius: 18px;
   background: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
 }
 
 /* ========================================
@@ -42,16 +61,22 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 260px;
+  min-height: 280px;
   padding: 2rem;
-  background: #f4f4f4;
+  background: #f7f6fc;
 }
 
 .collection-detail-image {
   display: block;
   width: 100%;
-  max-height: 220px;
+  max-height: 240px;
   object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+/* Slightly enlarge the image when the user hovers over it. */
+.collection-detail-image-wrapper:hover .collection-detail-image {
+  transform: scale(1.04);
 }
 
 /* ========================================
@@ -60,26 +85,30 @@
 
 .collection-detail-content {
   min-width: 0;
-  padding: 1.25rem;
+  padding: 1.5rem;
 }
 
 .collection-detail-eyebrow {
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.6rem;
+  color: var(--color-primary, #6255d9);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-  opacity: 0.7;
 }
 
 .collection-detail-content h1 {
   margin: 0;
+  color: #252525;
   font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .collection-detail-edition {
-  margin: 0.25rem 0 1.25rem;
+  margin: 0.4rem 0 1.5rem;
+  color: #777777;
   font-size: 1rem;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 /* ========================================
@@ -90,7 +119,7 @@
   display: flex;
   flex-direction: column;
   margin: 0;
-  border-top: 1px solid currentColor;
+  border-top: 1px solid #eeeeee;
 }
 
 .collection-detail-game-info > div {
@@ -98,16 +127,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.9rem 0;
-  border-bottom: 1px solid currentColor;
+  padding: 1rem 0;
+  border-bottom: 1px solid #eeeeee;
 }
 
 .collection-detail-game-info dt {
+  color: #666666;
   font-weight: 400;
 }
 
 .collection-detail-game-info dd {
   margin: 0;
+  color: #292929;
   font-weight: 700;
   text-align: right;
 }
@@ -117,7 +148,16 @@
    ======================================== */
 
 .collection-detail-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   margin: 1.5rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #dedaf7;
+  border-radius: 999px;
+  background: #f1efff;
+  color: #5144a8;
+  font-size: 0.9rem;
 }
 
 /* ========================================
@@ -128,24 +168,33 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
-  margin: 2rem 0;
+  margin: 1.75rem 0;
 }
 
 .collection-detail-stats div {
-  padding: 1rem;
-  border: 1px solid #dedede;
+  padding: 1.2rem;
+  border: 1px solid #e5e2f5;
   border-radius: 12px;
+  background: #f8f7ff;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Give the statistics cards a subtle hover effect. */
+.collection-detail-stats div:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.06);
 }
 
 .collection-detail-stats dt {
+  color: #666666;
   font-size: 0.85rem;
   font-weight: 700;
-  opacity: 0.7;
 }
 
 .collection-detail-stats dd {
-  margin: 0.35rem 0 0;
-  font-size: 1.25rem;
+  margin: 0.4rem 0 0;
+  color: var(--color-primary, #6255d9);
+  font-size: 1.5rem;
   font-weight: 700;
 }
 
@@ -155,15 +204,20 @@
 
 .collection-detail-notes {
   margin-top: 1.5rem;
+  padding: 1.1rem;
+  border-radius: 12px;
+  background: #f8f8fb;
 }
 
 .collection-detail-notes h2 {
   margin: 0;
+  color: #333333;
   font-size: 1.1rem;
 }
 
 .collection-detail-notes p {
-  margin: 0.5rem 0 0;
+  margin: 0.6rem 0 0;
+  color: #666666;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -177,43 +231,43 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  margin-top: 1.5rem;
-}
-
-.collection-detail-actions button:last-child {
-  margin-left: auto;
+  margin-top: 1.75rem;
 }
 
 .collection-detail-actions button {
-  padding: 0.75rem 1.25rem;
+  padding: 0.8rem 1.2rem;
   border: none;
-  border-radius: 8px;
+  border-radius: 9px;
   color: #ffffff;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .collection-detail-actions button:first-child {
-  background: var(--color-primary, #4338ca);
+  background: var(--color-primary, #6255d9);
 }
 
 .collection-detail-actions button:first-child:hover {
-  background: var(--color-primary-hover, #3730a3);
+  background: var(--color-primary-hover, #5144c4);
+  transform: translateY(-2px);
 }
 
 .collection-detail-actions button:last-child {
+  margin-left: auto;
   background: #dc2626;
 }
 
 .collection-detail-actions button:last-child:hover {
   background: #b91c1c;
+  transform: translateY(-2px);
 }
 
 .collection-detail-actions button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
 }
 
 .collection-detail-actions button:focus-visible {
@@ -241,18 +295,57 @@
   }
 
   .collection-detail-card {
-    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
   }
 
   .collection-detail-image-wrapper {
-    min-height: 420px;
+    min-height: 460px;
+    padding: 2.5rem;
   }
 
   .collection-detail-image {
-    max-height: 340px;
+    max-height: 360px;
   }
 
   .collection-detail-content {
-    padding: 2rem;
+    padding: 2.25rem;
+  }
+}
+
+/* ========================================
+   Responsive: Reduced Motion
+   ======================================== */
+
+/* Respect users who prefer less animation. */
+@media (prefers-reduced-motion: reduce) {
+  .collection-detail-image,
+  .collection-detail-stats div,
+  .collection-detail-actions button,
+  .collection-detail-back-link {
+    transition: none;
+  }
+
+  .collection-detail-image-wrapper:hover .collection-detail-image,
+  .collection-detail-stats div:hover,
+  .collection-detail-actions button:hover {
+    transform: none;
+  }
+}
+
+/* ========================================
+   Responsive: Mobile Actions
+   ======================================== */
+
+@media (max-width: 560px) {
+  .collection-detail-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .collection-detail-actions button {
+    width: 100%;
+    box-sizing: border-box;
+    margin-left: 0;
   }
 }

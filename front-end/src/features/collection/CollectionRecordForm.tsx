@@ -52,6 +52,7 @@ export function CollectionRecordForm({
     }
   }, [initialRecord]);
 
+  // Submit the collection record
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -82,94 +83,99 @@ export function CollectionRecordForm({
         </p>
       </header>
 
-      <div className="collection-record-form-field">
-        <label htmlFor="collection-game">
-          Game <span aria-hidden="true">*</span>
-        </label>
+      <div className="collection-record-form-fields">
+        <div className="collection-record-form-field">
+          <label htmlFor="collection-game">
+            Game <span aria-hidden="true">*</span>
+          </label>
 
-        <select
-          id="collection-game"
-          required
-          value={selectedGame}
-          onChange={(e) => setSelectedGame(e.target.value)}
-          disabled={loadingGames || !!gameError || isEditMode}
-        >
-          <option value="" disabled>
-            {loadingGames ? "Loading games..." : "Select a game"}
-          </option>
-
-          {games.map((game) => (
-            <option key={game.id} value={game.id}>
-              {game.title}
+          <select
+            id="collection-game"
+            required
+            value={selectedGame}
+            onChange={(event) => setSelectedGame(event.target.value)}
+            disabled={loadingGames || !!gameError || isEditMode}
+          >
+            <option value="" disabled>
+              {loadingGames ? "Loading games..." : "Select a game"}
             </option>
-          ))}
-        </select>
 
-        {gameError && <p className="alert alert--error">{gameError}</p>}
-      </div>
+            {games.map((game) => (
+              <option key={game.id} value={game.id}>
+                {game.title}
+              </option>
+            ))}
+          </select>
 
-      <div className="collection-record-form-field">
-        <label htmlFor="collection-status">
-          Status <span aria-hidden="true">*</span>
-        </label>
+          {gameError && <p className="alert alert--error">{gameError}</p>}
+        </div>
 
-        <select
-          id="collection-status"
-          value={status}
-          onChange={(event) =>
-            setStatus(event.target.value as CollectionStatus)
-          }
-          required
-        >
-          <option value="Not Played">Not Played</option>
-          <option value="In Progress">In Progress</option>
-          <option value="Played">Played</option>
-        </select>
-      </div>
+        <div className="collection-record-form-field collection-record-form-field--small">
+          <label htmlFor="collection-status">
+            Status <span aria-hidden="true">*</span>
+          </label>
 
-      <div className="collection-record-form-field">
-        <label htmlFor="collection-play-count">
-          Play count <span aria-hidden="true">*</span>
-        </label>
+          <select
+            id="collection-status"
+            value={status}
+            onChange={(event) =>
+              setStatus(event.target.value as CollectionStatus)
+            }
+            required
+          >
+            <option value="Not Played">Not Played</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Played">Played</option>
+          </select>
+        </div>
 
-        <input
-          id="collection-play-count"
-          type="number"
-          min="0"
-          value={playCount}
-          onChange={(event) => setPlayCount(event.target.value)}
-          required
-        />
-      </div>
+        <div className="collection-record-form-field collection-record-form-field--small">
+          <label htmlFor="collection-play-count">
+            Play count <span aria-hidden="true">*</span>
+          </label>
 
-      <div className="collection-record-form-field">
-        <label htmlFor="collection-rating">Rating</label>
+          <input
+            id="collection-play-count"
+            type="number"
+            min="0"
+            value={playCount}
+            onChange={(event) => setPlayCount(event.target.value)}
+            required
+          />
+        </div>
 
-        <input
-          id="collection-rating"
-          type="number"
-          min="1"
-          max="10"
-          value={rating}
-          onChange={(event) => setRating(event.target.value)}
-          placeholder="1–10"
-        />
-      </div>
+        <div className="collection-record-form-field collection-record-form-field--small">
+          <label htmlFor="collection-rating">Rating</label>
 
-      <div className="collection-record-form-field">
-        <label htmlFor="collection-notes">Notes</label>
+          <input
+            id="collection-rating"
+            type="number"
+            min="1"
+            max="10"
+            value={rating}
+            onChange={(event) => setRating(event.target.value)}
+            placeholder="1–10"
+          />
+        </div>
 
-        <textarea
-          id="collection-notes"
-          rows={5}
-          value={notes}
-          onChange={(event) => setNotes(event.target.value)}
-          placeholder="Add any notes about this game..."
-        />
+        <div className="collection-record-form-field collection-record-form-field--full">
+          <label htmlFor="collection-notes">Notes</label>
+
+          <textarea
+            id="collection-notes"
+            rows={5}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            placeholder="Add any notes about this game..."
+          />
+        </div>
       </div>
 
       <div className="collection-record-form-actions">
-        <button type="submit" disabled={loadingGames || !!gameError}>
+        <button
+          type="submit"
+          disabled={loadingGames || !!gameError}
+        >
           {isEditMode ? "Save Changes" : "Add to Collection"}
         </button>
       </div>
