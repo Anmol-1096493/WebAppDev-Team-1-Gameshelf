@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react'
 import { lendingError, lendingRequests, type CatalogueEdition, type LoanRequest } from './lendingRequestsApi'
+import { request } from '../../api'
+import { LoanAction, type Loan } from './LoanActions'
 import './LendingPages.css'
 import './LendingWorkflowPage.css'
 
 const statuses = ['Pending', 'Approved', 'Rejected'] as const
-
-const loans = [
-  { game: 'Splendor', borrower: 'Tom', start: '1 December 2026', due: '22 December 2026', status: 'Extended', canExtend: false, note: 'This loan has already been extended once.' },
-  { game: 'Ticket to Ride', borrower: 'Eva', start: '10 November 2026', due: '1 December 2026', status: 'Overdue', canExtend: false, note: 'Overdue loans cannot be extended.' },
-  { game: 'Carcassonne', borrower: 'Lisa', start: '2 December 2026', due: '16 December 2026', status: 'On time', canExtend: true, note: 'This loan is eligible for an extension.' },
-] as const
+const listLoans = (signal: AbortSignal) => request<Loan[]>('/api/lending/loans', { signal })
 
 function OfferBoxForm() {
   const [description, setDescription] = useState('')
@@ -83,6 +80,7 @@ function OfferBoxForm() {
 }
 
 function RequestViews() {
+  const [started, setStarted] = useState<string[]>([])
   const [items, setItems] = useState<LoanRequest[] | null>(null)
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
@@ -91,7 +89,10 @@ function RequestViews() {
 
   useEffect(() => {
     const controller = new AbortController()
-    lendingRequests.list(controller.signal).then(setItems).catch((failure) => {
+    Promise.all([lendingRequests.list(controller.signal), listLoans(controller.signal)]).then(([requests, loans]) => {
+      setStarted(loans.map((loan) => loan.requestId))
+      setItems(requests)
+    }).catch((failure) => {
       if (!controller.signal.aborted) setLoadError(lendingError(failure))
     })
     return () => controller.abort()
@@ -133,6 +134,9 @@ function RequestViews() {
                     <a href={`/lending/boxes/${item.boxId}`}>{item.game}</a>
                     <p>{incoming ? `Requested by ${item.requester}` : `Offered by ${item.owner}`}</p>
                     <span className="condition">{statuses[item.status]}</span>
+                    {item.incoming && item.status === 1 && (started.includes(item.id)
+                      ? <a href="/lending/loans">View loans</a>
+                      : <LoanAction requestId={item.id} onSaved={refresh} />)}
                     {incoming && item.status === 0 && <div className="cluster">
                       <button type="button" className="button button--primary" disabled={busy} onClick={() => void decide(item.id, true)}>Approve</button>
                       <button type="button" className="button button--secondary" disabled={busy} onClick={() => void decide(item.id, false)}>Reject</button>
@@ -149,48 +153,58 @@ function RequestViews() {
 }
 
 function LoanDetails() {
-  const [index, setIndex] = useState(0)
-  const [feedback, setFeedback] = useState('')
-  const loan = loans[index] ?? loans[0]
+  const [loans, setLoans] = useState<Loan[] | null>(null)
+  const [error, setError] = useState('')
+  const [version, setVersion] = useState(0)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    listLoans(controller.signal).then(setLoans).catch((failure) => {
+      if (!controller.signal.aborted) setError(lendingError(failure))
+    })
+    return () => controller.abort()
+  }, [version])
+
+  function refresh() {
+    setLoans(null)
+    setError('')
+    setVersion((previous) => previous + 1)
+  }
+
+  if (error) return <div><p role="alert">{error}</p><button className="button button--secondary" onClick={refresh}>Try again</button></div>
+  if (!loans) return <p role="status">Loading loans…</p>
+  if (!loans.length) return <p>No loans yet.</p>
 
   return (
-    <article className="card card__body stack lending-workflow__form">
-      <div className="form-field">
-        <label className="form-label" htmlFor="loan-example">Example loan</label>
-        <select className="form-control" id="loan-example" value={index} onChange={(event) => {
-          setIndex(Number(event.target.value))
-          setFeedback('')
-        }}>
-          {loans.map((item, position) => <option key={item.game} value={position}>{item.game} ({item.status})</option>)}
-        </select>
-      </div>
-      <div className="cluster"><h2>{loan.game}</h2><span className="condition">{loan.status}</span></div>
-      <dl className="box-facts">
-        <div><dt>Borrower</dt><dd>{loan.borrower}</dd></div>
-        <div><dt>Start date</dt><dd>{loan.start}</dd></div>
-        <div><dt>Agreed return date</dt><dd>{loan.due}</dd></div>
-      </dl>
-      <p id="extension-note">{loan.note}</p>
-      <div className="cluster">
-        <button className="button button--primary" type="button" onClick={() => setFeedback('Demo only. A return would be recorded after the box is handed back.')}>Record return</button>
-        <button className="button button--secondary" type="button" disabled={!loan.canExtend}
-          aria-describedby="extension-note" onClick={() => setFeedback('Demo only. The borrower would propose a new return date.')}>Request extension</button>
-      </div>
-      <div role="status">{feedback}</div>
-    </article>
+    <div className="stack">
+      {loans.map((loan) => (
+        <article className="card card__body stack lending-workflow__form" key={loan.id}>
+          <div className="cluster">
+            <h2>{loan.game}</h2>
+            <span className="condition">{loan.status}</span>
+            {loan.isExtended && <span className="condition">Extended</span>}
+          </div>
+          <dl className="box-facts">
+            <div><dt>Borrower</dt><dd>{loan.borrower}</dd></div>
+            <div><dt>Start date</dt><dd>{loan.startedOn}</dd></div>
+            <div><dt>Agreed return date</dt><dd>{loan.dueOn}</dd></div>
+            {loan.returnedOn && <div><dt>Returned on</dt><dd>{loan.returnedOn}</dd></div>}
+          </dl>
+          {(loan.canReturn || loan.canExtend) && <LoanAction loan={loan} onSaved={refresh} />}
+        </article>
+      ))}
+    </div>
   )
 }
 
 export default function LendingWorkflowPage({ view }: { view: string }) {
-  const title = view === 'offer' ? 'Offer a box' : view === 'requests' ? 'Lending requests' : 'Active loan details'
+  const title = view === 'offer' ? 'Offer a box' : view === 'requests' ? 'Lending requests' : 'Loans'
 
   return (
     <section aria-labelledby="lending-workflow-title">
       <a className="back-link" href="/lending">← Back to lending</a>
       <h1 id="lending-workflow-title">{title}</h1>
-      {view === 'offer' ? <OfferBoxForm /> : view === 'requests' ? <RequestViews /> : (
-        <><p className="text-muted">Lending demo · sample data</p><LoanDetails /></>
-      )}
+      {view === 'offer' ? <OfferBoxForm /> : view === 'requests' ? <RequestViews /> : <LoanDetails />}
     </section>
   )
 }
