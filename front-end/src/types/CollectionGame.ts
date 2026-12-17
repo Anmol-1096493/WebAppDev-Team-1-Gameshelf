@@ -7,6 +7,7 @@ export type CollectionGame = {
   gameId: string;
   title: string;
   image: string;
+  hasCustomPhoto: boolean;
   edition: string;
   minPlayers: number;
   maxPlayers: number;
@@ -22,4 +23,13 @@ export type CollectionGameDetail = CollectionGame & {
   owner: string;
   players: string;
   time: string;
+};
+export type CollectionFormInput = {
+  gameId: string;
+  status: CollectionStatus;
+  playCount: number;
+  rating: number | null;
+  notes: string;
+  photoDataUrl?: string;
+  removePhoto?: boolean;
 };
