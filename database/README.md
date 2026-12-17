@@ -46,6 +46,7 @@ erDiagram
         integer PlayCount
         integer Rating "optional"
         text Note
+        text PhotoDataUrl "optional"
     }
     Shelves {
         uuid Id PK
@@ -154,7 +155,7 @@ In het ERD betekent `PK` primaire sleutel, `FK` vreemde sleutel en `optional` da
 | --- | --- |
 | Members | Naam, unieke gebruikersnaam, commissierol en gehasht wachtwoord. |
 | Games | Eén editie: titel, uitgever, jaar, categorie, taal, editienaam, spelersbereik, speeltijd en optionele afbeelding. Nederlands en Engels zijn aparte records. |
-| CollectionRecords | Eén record per eigenaar en spel: status, aantal gespeelde potjes, optionele rating van 1–10 en notitie. |
+| CollectionRecords | Eén record per eigenaar en spel: status, aantal gespeelde potjes, optionele rating van 1–10, notitie en optionele persoonlijke foto (JPG, PNG of WebP tot 2 MB). |
 | Shelves | Eigenaar, naam, beschrijving en publiek/privé. |
 | ShelfGames | Koppelt een shelf aan een collectierecord; hetzelfde spel kan op meerdere shelves staan. |
 | LendingBoxes | Fysieke box met eigenaar, catalogusspel, staat en beschrijving; geen verplichte relatie met een collectie. |

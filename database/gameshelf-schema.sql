@@ -15,7 +15,7 @@ CREATE TABLE "CollectionRecords" (
     "Status" INTEGER NOT NULL,
     "PlayCount" INTEGER NOT NULL,
     "Rating" INTEGER NULL,
-    "Note" TEXT NOT NULL,
+    "Note" TEXT NOT NULL, "PhotoDataUrl" TEXT NULL,
     CONSTRAINT "CK_CollectionRecords_Plays" CHECK ("PlayCount" >= 0),
     CONSTRAINT "CK_CollectionRecords_Rating" CHECK ("Rating" IS NULL OR ("Rating" BETWEEN 1 AND 10 AND "Status" = 2 AND "PlayCount" > 0)),
     CONSTRAINT "CK_CollectionRecords_Status" CHECK ("Status" IN (0, 1, 2)),
@@ -218,3 +218,4 @@ CREATE UNIQUE INDEX "IX_WishlistItems_OwnerId_GameId" ON "WishlistItems" ("Owner
 
 INSERT INTO "__EFMigrationsHistory" VALUES ('20261008112653_SessionBaseline', '10.0.0');
 INSERT INTO "__EFMigrationsHistory" VALUES ('20261008112918_CompleteClubSchema', '10.0.0');
+INSERT INTO "__EFMigrationsHistory" VALUES ('20261218003018_AddCollectionPhoto', '10.0.0');
