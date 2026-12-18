@@ -29,18 +29,17 @@ export function SessionsPage({ member }: { member: Member }) {
         <p className="alert alert--error" role="alert">{sessions.error}</p>
       )}
 
-      <div className="cluster session-toolbar">
+      <div className="session-toolbar">
+        <label className="session-search">
+          <span className="sr-only">Search sessions</span>
+          <input className="form-control" type="search" placeholder="Search sessions…"
+            value={sessions.search} onChange={(event) => sessions.setSearch(event.target.value)} />
+        </label>
         <button className="button button--secondary" type="button"
           disabled={sessions.loading} onClick={sessions.reload}>
           Refresh
         </button>
       </div>
-
-      <label className="form-field session-search">
-        <span className="form-label">Search sessions</span>
-        <input className="form-control" type="search" placeholder="Search by title…"
-          value={sessions.search} onChange={(event) => sessions.setSearch(event.target.value)} />
-      </label>
 
       {/* Toon tijdens ophalen een laadmelding en daarna de lijst met sessiekaarten. */}
       {sessions.loading ? (

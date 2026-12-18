@@ -46,7 +46,27 @@
 /* ---------- Toolbar ---------- */
 
 .session-toolbar {
-  margin-top: var(--space-5);
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  margin: var(--space-5) 0;
+}
+
+.session-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.session-search .form-control {
+  border-width: 1px;
+  border-radius: 6px;
+}
+
+.session-toolbar .button {
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+  font-weight: 500;
 }
 
 /* ---------- Session grid ---------- */
