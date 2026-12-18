@@ -1,11 +1,13 @@
+
 .collection-record-form {
   width: min(720px, 100%);
+  box-sizing: border-box;
   margin: 0 auto;
-  padding: 1.25rem;
-  border: 1px solid #dedede;
+  padding: 1.5rem;
+  border: 1px solid #dedbea;
   border-radius: 12px;
   background: #ffffff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
 }
 
 /* ========================================
@@ -17,39 +19,51 @@
 }
 
 .collection-record-form-eyebrow {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.5rem;
+  color: var(--color-primary, #6255d9);
   font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.12em;
-  opacity: 0.7;
 }
 
 .collection-record-form-header h1 {
   margin: 0;
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  color: #252238;
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
 }
 
 .collection-record-form-header p:last-child {
   max-width: 600px;
   margin: 0.75rem 0 0;
-  line-height: 1.5;
-  opacity: 0.75;
+  color: #666477;
+  line-height: 1.6;
 }
 
 /* ========================================
    Form Fields
    ======================================== */
 
+.collection-record-form-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
 .collection-record-form-field {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  margin-bottom: 1.25rem;
+  gap: 0.5rem;
+  min-width: 0;
 }
 
 .collection-record-form-field label {
-  font-size: 0.9rem;
+  color: #302d43;
+  font-size: 0.95rem;
   font-weight: 700;
+}
+
+.collection-record-form-field label span {
+  color: #c0395b;
 }
 
 .collection-record-form-field input,
@@ -57,27 +71,51 @@
 .collection-record-form-field textarea {
   width: 100%;
   box-sizing: border-box;
-  padding: 0.7rem 0.75rem;
-  border: 1px solid #cfcfcf;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #d5d2e2;
   border-radius: 8px;
   background: #ffffff;
+  color: #302d43;
   font: inherit;
 }
 
+.collection-record-form-field input,
+.collection-record-form-field select {
+  min-height: 46px;
+}
+
 .collection-record-form-field textarea {
-  min-height: 120px;
+  min-height: 130px;
   resize: vertical;
 }
 
-/* ========================================
-   Form Field Focus
-   ======================================== */
+.collection-record-form-field input::placeholder,
+.collection-record-form-field textarea::placeholder {
+  color: #9996a8;
+}
 
 .collection-record-form-field input:focus,
 .collection-record-form-field select:focus,
 .collection-record-form-field textarea:focus {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--color-primary, #6255d9);
   outline-offset: 2px;
+  border-color: var(--color-primary, #6255d9);
+}
+
+.collection-record-form-field input:disabled,
+.collection-record-form-field select:disabled {
+  background: #f2f1f6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   Form Error
+   ======================================== */
+
+.collection-record-form .alert--error {
+  margin: 0.25rem 0 0;
+  color: #b4233d;
+  font-size: 0.9rem;
 }
 
 /* ========================================
@@ -87,35 +125,52 @@
 .collection-record-form-actions {
   display: flex;
   justify-content: stretch;
-  margin-top: 1.5rem;
+  margin-top: 1.75rem;
 }
 
 .collection-record-form-actions button {
   width: 100%;
-  min-height: 44px;
-  padding: 0.7rem 1.2rem;
-  border: 0;
+  min-height: 46px;
+  padding: 0.8rem 1.4rem;
+  border: none;
   border-radius: 8px;
-  background: #222222;
+  background: var(--color-primary, #6255d9);
   color: #ffffff;
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
+.collection-record-form-actions button:hover:not(:disabled) {
+  background: var(--color-primary-hover, #5144c4);
+}
+
 .collection-record-form-actions button:focus-visible {
-  outline: 2px solid currentColor;
+  outline: 3px solid var(--color-primary, #6255d9);
   outline-offset: 3px;
+}
+
+.collection-record-form-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 /* ========================================
    Responsive: Tablet / Desktop
    ======================================== */
 
-@media (min-width: 561px) {
+@media (min-width: 600px) {
   .collection-record-form {
     padding: 2rem;
-    border-radius: 16px;
+  }
+
+  .collection-record-form-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .collection-record-form-field:first-child,
+  .collection-record-form-field--full {
+    grid-column: 1 / -1;
   }
 
   .collection-record-form-actions {
@@ -124,6 +179,7 @@
 
   .collection-record-form-actions button {
     width: auto;
+    min-width: 190px;
   }
 }
 

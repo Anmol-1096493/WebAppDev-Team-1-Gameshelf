@@ -1,3 +1,4 @@
+
 import type { CollectionGame } from "../../types/CollectionGame";
 import { CollectionCard } from "./CollectionCard";
 
@@ -8,6 +9,7 @@ type CollectionListProps = {
 
 // Grid rendering the list of game cards or no-results message
 export function CollectionList({ games, onSelectGame }: CollectionListProps) {
+  // Show a message when there are no games to display.
   if (games.length === 0) {
     return (
       <div className="collection-no-results">
@@ -18,7 +20,11 @@ export function CollectionList({ games, onSelectGame }: CollectionListProps) {
   }
 
   return (
-    <section className="collection-game-list" aria-label="Games in your collection">
+    <section
+      className="collection-game-list"
+      aria-label="Games in your collection"
+    >
+      {/* map() creates a CollectionCard for every game in the collection. */}
       {games.map((game) => (
         <CollectionCard
           key={game.id}

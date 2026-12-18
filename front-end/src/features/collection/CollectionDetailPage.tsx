@@ -165,6 +165,7 @@ export function CollectionDetailPage({
     }
   }
 
+  // Delete the collection record
   async function handleDeleteRecord() {
     if (!game || deleting) return;
 
@@ -205,8 +206,9 @@ export function CollectionDetailPage({
     return (
       <main className="collection-detail-page">
         <a href="/collections" className="collection-detail-back-link">
-          ← Back to My Collection
+          Back to My Collection
         </a>
+
         <p className="alert alert--error">
           {error ?? "Game not found."}
         </p>
@@ -226,7 +228,7 @@ export function CollectionDetailPage({
             setEditing(false);
           }}
         >
-          ← Back to game details
+          Back to game details
         </a>
 
         {saving && <p role="status">Saving changes...</p>}
@@ -246,7 +248,7 @@ export function CollectionDetailPage({
   return (
     <main className="collection-detail-page">
       <a href="/collections" className="collection-detail-back-link">
-        ← Back to My Collection
+        Back to My Collection
       </a>
 
       <section className="collection-detail-card">

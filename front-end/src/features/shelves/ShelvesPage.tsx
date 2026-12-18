@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { request } from "../../api";
 import type { Shelf } from "../../types/Shelf";
@@ -53,6 +52,7 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
     };
   }, []);
 
+  // Create a new shelf and add it to the displayed list
   async function handleCreateShelf(shelf: {
     name: string;
     description: string;
@@ -82,6 +82,7 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
     }
   }
 
+  // Show a loading message while the shelves are being retrieved
   if (loading) {
     return (
       <main className="shelves-page">
@@ -90,6 +91,7 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
     );
   }
 
+  // Show an error if the shelves could not be loaded
   if (error && shelves.length === 0) {
     return (
       <main className="shelves-page">
@@ -111,15 +113,30 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
           </p>
         </div>
 
-        <button
-          type="button"
-          className="shelves-create-button"
-          onClick={() => setShowCreateForm((current) => !current)}
-          disabled={creating}
-        >
-          {showCreateForm ? "Cancel" : "Create Shelf"}
-        </button>
+        {!showCreateForm && (
+          <button
+            type="button"
+            className="shelves-create-button"
+            onClick={() => setShowCreateForm(true)}
+            disabled={creating}
+          >
+            Create Shelf
+          </button>
+        )}
       </header>
+
+      {showCreateForm && (
+        <div className="shelves-form-actions">
+          <button
+            type="button"
+            className="shelves-create-button"
+            onClick={() => setShowCreateForm(false)}
+            disabled={creating}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
 
       {error && <p className="alert alert--error">{error}</p>}
 
@@ -132,7 +149,9 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
 
       {creating && <p role="status">Creating shelf...</p>}
 
-      <ShelfList shelves={allShelves} onSelectShelf={onSelectShelf} />
+      {!showCreateForm && (
+        <ShelfList shelves={allShelves} onSelectShelf={onSelectShelf} />
+      )}
     </main>
   );
 }

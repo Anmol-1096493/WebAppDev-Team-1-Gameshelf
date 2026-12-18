@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { request, type Game } from "../../api";
 import type { CollectionFormInput, CollectionStatus } from "../../types/CollectionGame";
@@ -61,11 +60,17 @@ export function CollectionRecordPage({
   }
 
   return (
-    <CollectionRecordForm
-      games={games}
-      loadingGames={loadingGames}
-      gameError={gameError}
-      onSubmitRecord={handleSubmitRecord}
-    />
+    <main className="collection-detail-page">
+      <a href="/collections" className="collection-detail-back-link">
+        Back to My Collection
+      </a>
+
+      <CollectionRecordForm
+        games={games}
+        loadingGames={loadingGames}
+        gameError={gameError}
+        onSubmitRecord={handleSubmitRecord}
+      />
+    </main>
   );
 }
