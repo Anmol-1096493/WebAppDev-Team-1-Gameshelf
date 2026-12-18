@@ -72,7 +72,7 @@ export function CollectionDetailPage({
               id: record.id,
               gameId: record.gameId,
               title: record.gameTitle,
-              image: collectionGameImages[record.gameId] ?? "",
+              image: record.imageUrl ?? collectionGameImages[record.gameId] ?? "",
               edition: record.edition,
               minPlayers: record.minPlayers,
               maxPlayers: record.maxPlayers,
