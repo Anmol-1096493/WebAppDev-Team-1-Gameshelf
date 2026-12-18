@@ -105,7 +105,7 @@ function App() {
   const [path, setPath] = useState(window.location.pathname)
   const route = pathToRoute(path)
   const [returnTo, setReturnTo] = useState(() =>
-    route === 'home' || route === 'login' || route === 'register' ? '/sessions' : path,
+    route === 'home' || route === 'login' || route === 'register' ? '/collections' : path,
   )
   const boxId = path.match(/^\/lending\/boxes\/([^/]+)\/?$/)?.[1]
   const { user: member, authChecked, logout: signOut } = useAuth()
@@ -139,7 +139,7 @@ function App() {
 
   const logout = useCallback(() => {
     signOut()
-    setReturnTo('/sessions')
+    setReturnTo('/collections')
     navigateTo('/')
   }, [navigateTo, signOut])
 

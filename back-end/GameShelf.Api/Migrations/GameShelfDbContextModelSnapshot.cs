@@ -53,6 +53,9 @@ namespace GameShelf.Api.Migrations
                     b.Property<Guid>("OwnerId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("PhotoDataUrl")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("PlayCount")
                         .HasColumnType("INTEGER");
 

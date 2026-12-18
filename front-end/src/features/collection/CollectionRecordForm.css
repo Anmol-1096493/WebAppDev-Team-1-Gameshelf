@@ -126,3 +126,17 @@
     width: auto;
   }
 }
+
+.collection-photo-preview {
+  width: min(100%, 12rem);
+  height: 10rem;
+  object-fit: contain;
+  border: 1px solid #dedede;
+  border-radius: 8px;
+  background: #f7f7f7;
+}
+
+.collection-photo-reset {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+}

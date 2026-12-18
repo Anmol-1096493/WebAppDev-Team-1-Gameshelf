@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { request, type Game } from "../../api";
-import type { CollectionStatus } from "../../types/CollectionGame";
+import type { CollectionFormInput } from "../../types/CollectionGame";
 import { CollectionRecordForm } from "./CollectionRecordForm";
 
 type CollectionRecordPageProps = {
@@ -32,18 +32,14 @@ export function CollectionRecordPage({
     loadGames();
   }, []);
 
-  async function handleSubmitRecord(record: {
-    gameId: string;
-    status: CollectionStatus;
-    playCount: number;
-    rating: number | null;
-    notes: string;
-  }) {
+  async function handleSubmitRecord(record: CollectionFormInput) {
+    setGameError(null);
     try {
       await request<unknown>("/api/collections", {
         method: "POST",
         body: JSON.stringify({
           gameId: record.gameId,
+          photoDataUrl: record.photoDataUrl,
         }),
       });
 

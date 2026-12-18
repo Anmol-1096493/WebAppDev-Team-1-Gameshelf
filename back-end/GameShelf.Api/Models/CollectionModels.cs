@@ -12,6 +12,7 @@ public sealed class CollectionRecord : IEntity
     public int PlayCount { get; set; }
     public int? Rating { get; set; }
     public string Note { get; set; } = string.Empty;
+    public string? PhotoDataUrl { get; set; }
     public Member Owner { get; set; } = null!;
     public Game Game { get; set; } = null!;
 }

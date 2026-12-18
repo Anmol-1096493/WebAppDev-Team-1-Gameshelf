@@ -57,6 +57,7 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
             gameId: record.gameId,
             title: record.gameTitle,
             image: record.imageUrl ?? collectionGameImages[record.gameId] ?? "",
+            hasCustomPhoto: record.hasCustomPhoto,
             edition: record.edition,
             minPlayers: record.minPlayers,
             maxPlayers: record.maxPlayers,

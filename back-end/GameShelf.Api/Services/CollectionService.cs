@@ -36,7 +36,7 @@ public sealed class CollectionService(
             record.Status,
             record.PlayCount,
             record.Rating,
-            record.Note, record.Game.ImageUrl));
+            record.Note, record.PhotoDataUrl ?? record.Game.ImageUrl, record.PhotoDataUrl is not null));
     }
 
     // Add a game to a member's collection.
@@ -72,7 +72,8 @@ public sealed class CollectionService(
             Status = CollectionStatus.NotPlayed,
             PlayCount = 0,
             Rating = null,
-            Note = string.Empty
+            Note = string.Empty,
+            PhotoDataUrl = ValidatePhoto(request.PhotoDataUrl)
         };
 
         _collectionRepository.Add(record);
@@ -90,7 +91,7 @@ public sealed class CollectionService(
             record.Status,
             record.PlayCount,
             record.Rating,
-            record.Note, game?.ImageUrl);
+            record.Note, record.PhotoDataUrl ?? game.ImageUrl, record.PhotoDataUrl is not null);
     }
 
     // Update the details of a game in a member's collection.
@@ -111,6 +112,10 @@ public sealed class CollectionService(
         {
             throw new NotFoundException("Collection record not found.");
         }
+
+        if (request.RemovePhoto && request.PhotoDataUrl is not null)
+            throw new ValidationException("Choose a new photo or remove the current photo.");
+        var photo = ValidatePhoto(request.PhotoDataUrl);
 
         // Check that the status is valid.
         if (!Enum.IsDefined(request.Status))
@@ -174,6 +179,8 @@ public sealed class CollectionService(
         record.PlayCount = request.PlayCount;
         record.Rating = request.Rating;
         record.Note = request.Note?.Trim() ?? string.Empty;
+        if (request.RemovePhoto) record.PhotoDataUrl = null;
+        else if (photo is not null) record.PhotoDataUrl = photo;
 
         _collectionRepository.Update(record);
         await _collectionRepository.SaveChangesAsync(ct);
@@ -193,7 +200,7 @@ public sealed class CollectionService(
             record.Status,
             record.PlayCount,
             record.Rating,
-            record.Note, game?.ImageUrl);
+            record.Note, record.PhotoDataUrl ?? game?.ImageUrl, record.PhotoDataUrl is not null);
     }
 
     // Remove a game from a member's collection.
@@ -218,5 +225,32 @@ public sealed class CollectionService(
         // Remove the collection record from the database.
         _collectionRepository.Delete(record);
         await _collectionRepository.SaveChangesAsync(ct);
+    }
+
+    // Store only bounded raster images, never arbitrary URLs or SVG/HTML uploads.
+    private static string? ValidatePhoto(string? value)
+    {
+        if (value is null) return null;
+        const int maxBytes = 2 * 1024 * 1024;
+        if (value.Length > 4 * ((maxBytes + 2) / 3) + 32)
+            throw new ValidationException("The photo must be at most 2 MB.");
+
+        var separator = value.IndexOf(',');
+        if (separator < 0) throw new ValidationException("Invalid photo.");
+        var header = value[..separator];
+        byte[] bytes;
+        try { bytes = Convert.FromBase64String(value[(separator + 1)..]); }
+        catch (FormatException) { throw new ValidationException("Invalid photo."); }
+        if (bytes.Length > maxBytes) throw new ValidationException("The photo must be at most 2 MB.");
+
+        bool valid = header switch
+        {
+            "data:image/jpeg;base64" => bytes.AsSpan().StartsWith(new byte[] { 0xFF, 0xD8, 0xFF }),
+            "data:image/png;base64" => bytes.AsSpan().StartsWith(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }),
+            "data:image/webp;base64" => bytes.Length >= 12 && bytes.AsSpan(0, 4).SequenceEqual("RIFF"u8) && bytes.AsSpan(8, 4).SequenceEqual("WEBP"u8),
+            _ => false
+        };
+        if (!valid) throw new ValidationException("Choose a JPG, PNG or WebP photo.");
+        return $"{header},{Convert.ToBase64String(bytes)}";
     }
 }

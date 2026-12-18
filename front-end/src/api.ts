@@ -33,4 +33,5 @@ export type CollectionRecord = {
   rating: number | null
   note: string
   imageUrl: string | null
+  hasCustomPhoto: boolean
 }
