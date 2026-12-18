@@ -17,7 +17,8 @@ public sealed record CollectionRecordDto(
     CollectionStatus Status,
     int PlayCount,
     int? Rating,
-    string Note);
+    string Note,
+    string? ImageUrl = null);
 
 /// <summary>
 /// Contains the information needed to add a game to a collection.

@@ -14,6 +14,13 @@ export type Game = {
   title: string
   minPlayers: number
   maxPlayers: number
+  publisher: string
+  releaseYear: number
+  category: string
+  playingTimeMinutes: number
+  language: string
+  edition: string
+  imageUrl: string | null
 }
 
 export type CollectionRecord = {
@@ -28,6 +35,7 @@ export type CollectionRecord = {
   playCount: number
   rating: number | null
   note: string
+  imageUrl: string | null
 }
 
 const TOKEN_KEY = 'gameshelf.token'

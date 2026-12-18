@@ -4,7 +4,9 @@ namespace GameShelf.Api.Dtos;
 
 public sealed record MemberDto(Guid Id, string Name, bool IsCommittee);
 
-public sealed record GameDto(Guid Id, string Title, int MinPlayers, int MaxPlayers);
+public sealed record GameDto(Guid Id, string Title, int MinPlayers, int MaxPlayers,
+    string Publisher = "", int ReleaseYear = 0, string Category = "",
+    int PlayingTimeMinutes = 0, string Language = "", string Edition = "", string? ImageUrl = null);
 
 public sealed record SignupDto(
     Guid Id,

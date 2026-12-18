@@ -36,7 +36,7 @@ public sealed class CollectionService(
             record.Status,
             record.PlayCount,
             record.Rating,
-            record.Note));
+            record.Note, record.Game.ImageUrl));
     }
 
     // Add a game to a member's collection.
@@ -90,7 +90,7 @@ public sealed class CollectionService(
             record.Status,
             record.PlayCount,
             record.Rating,
-            record.Note);
+            record.Note, game?.ImageUrl);
     }
 
     // Update the details of a game in a member's collection.
@@ -193,7 +193,7 @@ public sealed class CollectionService(
             record.Status,
             record.PlayCount,
             record.Rating,
-            record.Note);
+            record.Note, game?.ImageUrl);
     }
 
     // Remove a game from a member's collection.

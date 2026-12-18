@@ -34,7 +34,9 @@ public sealed class SessionService : ISessionService
 
     public async Task<IReadOnlyList<GameDto>> ListGamesAsync(CancellationToken ct)
         => (await _games.GetAllAsync(ct)).OrderBy(game => game.Title)
-            .Select(game => new GameDto(game.Id, game.Title, game.MinPlayers, game.MaxPlayers)).ToList();
+            .Select(game => new GameDto(game.Id, game.Title, game.MinPlayers, game.MaxPlayers,
+                game.Publisher, game.ReleaseYear, game.Category, game.PlayingTimeMinutes,
+                game.Language, game.Edition, game.ImageUrl)).ToList();
 
     public async Task<IReadOnlyList<SessionSummaryDto>> ListSessionsAsync(string? search, CancellationToken ct)
     {
