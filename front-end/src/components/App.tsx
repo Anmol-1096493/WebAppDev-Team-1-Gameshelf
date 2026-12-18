@@ -6,7 +6,8 @@ import { MockPage } from './MockPages.tsx'
 import LoginPage from '../features/auth/LoginPage'
 import { HomePage } from '../features/home/HomePage'
 import { PublicLayout } from '../features/home/PublicLayout'
-import { auth, clearToken, type Member } from '../api.ts'
+import { useAuth } from '../auth/AuthContext'
+import RegisterPage from '../features/auth/RegisterPage'
 import LendingBrowsePage from '../features/lending/LendingBrowsePage'
 import LendingWorkflowPage from '../features/lending/LendingWorkflowPage.tsx'
 import WishlistPage from '../features/wishlist/WishlistPage.tsx'
@@ -34,6 +35,7 @@ type Route =
   | 'trade-offers'
   | 'home'
   | 'login'
+  | 'register'
 
 function pathToRoute(path: string): Route {
   const segments = path.split('/').filter(Boolean)
@@ -86,6 +88,7 @@ function pathToRoute(path: string): Route {
 
   switch (segment) {
     case 'login':
+    case 'register':
     case 'catalogue':
     case 'collections':
     case 'lending':
@@ -102,22 +105,10 @@ function App() {
   const [path, setPath] = useState(window.location.pathname)
   const route = pathToRoute(path)
   const [returnTo, setReturnTo] = useState(() =>
-    route === 'home' || route === 'login' ? '/sessions' : path,
+    route === 'home' || route === 'login' || route === 'register' ? '/sessions' : path,
   )
   const boxId = path.match(/^\/lending\/boxes\/([^/]+)\/?$/)?.[1]
-  const [member, setMember] = useState<Member | null>(null)
-  const [authChecked, setAuthChecked] = useState(() => !localStorage.getItem('gameshelf.token'))
-
-  // Restore the session from a stored token on first load.
-  useEffect(() => {
-    const token = localStorage.getItem('gameshelf.token')
-    if (!token) return
-    auth
-      .me()
-      .then(setMember)
-      .catch(() => clearToken())
-      .finally(() => setAuthChecked(true))
-  }, [])
+  const { user: member, authChecked, logout: signOut } = useAuth()
 
   // Kleine router voor bestaande links, inclusief terug/vooruit in de browser.
   const navigateTo = useCallback((destination: string) => {
@@ -147,16 +138,21 @@ function App() {
   }, [navigateTo])
 
   const logout = useCallback(() => {
-    clearToken()
-    setMember(null)
+    signOut()
     setReturnTo('/sessions')
     navigateTo('/')
-  }, [navigateTo])
+  }, [navigateTo, signOut])
 
-  function loggedIn(signedInMember: Member) {
-    setMember(signedInMember)
+  function loggedIn() {
     navigateTo(returnTo)
   }
+
+  useEffect(() => {
+    if (authChecked && !member && route !== 'home' && route !== 'login' && route !== 'register') {
+      setReturnTo(path)
+      navigateTo('/login')
+    }
+  }, [authChecked, member, route, path, navigateTo])
 
   if (!authChecked) {
     return <PublicLayout><p role="status">Checking your sign-in…</p></PublicLayout>
@@ -167,13 +163,14 @@ function App() {
   if (!member) {
     return (
       <PublicLayout>
-        {route === 'login' ? <LoginPage onLoggedIn={loggedIn} /> : <HomePage />}
+        {route === 'register' ? <RegisterPage onRegistered={() => navigateTo('/login')} />
+          : route === 'home' ? <HomePage /> : <LoginPage onLoggedIn={loggedIn} />}
       </PublicLayout>
     )
   }
 
   const currentPage: PageId | undefined =
-    route === 'home' || route === 'login' ? undefined
+    route === 'home' || route === 'login' || route === 'register' ? undefined
       : route === 'collection-detail' || route === 'collection-record-form' ? 'collections'
       : route === 'shelf-form' || route === 'shelf-detail' ? 'shelves'
       : route === 'wishlist-detail' || route === 'trade-offer-form' || route === 'trade-offers' ? 'wishlists'
@@ -181,7 +178,7 @@ function App() {
 
   return (
     <AppShell currentPage={currentPage} user={member} onLogout={logout}>
-      {route === 'home' || route === 'login' ? (
+      {route === 'home' || route === 'login' || route === 'register' ? (
         <HomePage signedIn />
       ) : route === 'collection-detail' ? (
        <CollectionDetailPage
