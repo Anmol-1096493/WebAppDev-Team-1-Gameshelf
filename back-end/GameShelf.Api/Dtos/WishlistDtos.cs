@@ -10,7 +10,8 @@ public sealed record WishlistItemDto(
     string GameTitle,
     WishPriority Priority,
     string Note,
-    bool IsFulfilled
+    bool IsFulfilled,
+    string? ImageUrl = null
 );
 
 public sealed record CreateWishlistItemDto(

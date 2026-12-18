@@ -1,12 +1,14 @@
 
 import { useEffect, useState } from "react";
 import { request, type Game } from "../../api";
-import type { CollectionFormInput } from "../../types/CollectionGame";
+import type { CollectionFormInput, CollectionStatus } from "../../types/CollectionGame";
 import { CollectionRecordForm } from "./CollectionRecordForm";
 
 type CollectionRecordPageProps = {
   onCreated: () => void;
 };
+
+const statusNumbers: Record<CollectionStatus, number> = { "Not Played": 0, "In Progress": 1, Played: 2 };
 
 export function CollectionRecordPage({
   onCreated,
@@ -38,8 +40,13 @@ export function CollectionRecordPage({
       await request<unknown>("/api/collections", {
         method: "POST",
         body: JSON.stringify({
-          gameId: record.gameId,
+          gameId: record.gameId || undefined,
+          newGame: record.newGame,
           photoDataUrl: record.photoDataUrl,
+          status: statusNumbers[record.status],
+          playCount: record.playCount,
+          rating: record.rating,
+          note: record.notes,
         }),
       });
 

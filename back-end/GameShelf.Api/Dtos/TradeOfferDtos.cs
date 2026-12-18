@@ -20,5 +20,7 @@ public sealed record TradeOfferDto(
     string RequestedGameTitle,
     DateTimeOffset CreatedAt,
     TradeOfferStatus Status,
-    DateTimeOffset ExpiresAt
+    DateTimeOffset ExpiresAt,
+    string? OfferedGameImageUrl = null,
+    string? RequestedGameImageUrl = null
 );

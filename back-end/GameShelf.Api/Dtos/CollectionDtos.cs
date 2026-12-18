@@ -25,8 +25,13 @@ public sealed record CollectionRecordDto(
 /// Contains the information needed to add a game to a collection.
 /// </summary>
 public sealed record CreateCollectionRecordDto(
-    Guid GameId,
-    string? PhotoDataUrl = null);
+    Guid? GameId = null,
+    string? PhotoDataUrl = null,
+    CreateGameDto? NewGame = null,
+    CollectionStatus Status = CollectionStatus.NotPlayed,
+    int PlayCount = 0,
+    int? Rating = null,
+    string? Note = null);
 
 
 /// <summary>

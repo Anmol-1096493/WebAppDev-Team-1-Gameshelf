@@ -14,11 +14,11 @@ export function CollectionCard({ game, onSelect }: CollectionCardProps) {
       style={{ cursor: onSelect ? "pointer" : "default" }}
     >
       <div className="collection-game-image-wrapper">
-        <img
+        {game.image ? <img
           src={game.image}
           alt={`${game.title} board game`}
           className="collection-game-image"
-        />
+        /> : <span className="text-muted">No photo available</span>}
       </div>
 
       <div className="collection-game-content">

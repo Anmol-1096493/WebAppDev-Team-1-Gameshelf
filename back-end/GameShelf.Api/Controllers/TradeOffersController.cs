@@ -113,7 +113,9 @@ public sealed class TradeOffersController(
             RequestedGameTitle: requestedGame.Title,
             CreatedAt: offer.CreatedAt,
             Status: offer.Status,
-            ExpiresAt: offer.CreatedAt.AddDays(await GetValidityDays(ct))
+            ExpiresAt: offer.CreatedAt.AddDays(await GetValidityDays(ct)),
+            OfferedGameImageUrl: wishlistItem.Game.ImageUrl,
+            RequestedGameImageUrl: requestedGame.ImageUrl
         );
 
         return StatusCode(201, result);
@@ -394,7 +396,9 @@ public sealed class TradeOffersController(
             RequestedGameTitle: offer.RequestedGame.Title,
             CreatedAt: offer.CreatedAt,
             Status: offer.Status,
-            ExpiresAt: offer.CreatedAt.AddDays(validityDays)
+            ExpiresAt: offer.CreatedAt.AddDays(validityDays),
+            OfferedGameImageUrl: offer.WishlistItem.Game.ImageUrl,
+            RequestedGameImageUrl: offer.RequestedGame.ImageUrl
         );
     }
 }

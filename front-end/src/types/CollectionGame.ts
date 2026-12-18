@@ -26,10 +26,23 @@ export type CollectionGameDetail = CollectionGame & {
 };
 export type CollectionFormInput = {
   gameId: string;
+  newGame?: NewGameInput;
   status: CollectionStatus;
   playCount: number;
   rating: number | null;
   notes: string;
   photoDataUrl?: string;
   removePhoto?: boolean;
+};
+
+export type NewGameInput = {
+  title: string;
+  publisher: string;
+  releaseYear: number;
+  category: string;
+  minPlayers: number;
+  maxPlayers: number;
+  playingTimeMinutes: number;
+  language: string;
+  edition: string;
 };

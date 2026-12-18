@@ -1,4 +1,3 @@
-import { collectionGameImages } from '../collection/gameImages'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   wishlistApi,
@@ -209,8 +208,8 @@ export default function TradeOfferFormPage() {
           <h2>1. Game You Are Offering</h2>
 
           <div className="trade-form-offered">
-            {collectionGameImages[item.gameId] ? (
-            <img src={collectionGameImages[item.gameId]} alt="" />
+            {item.imageUrl ? (
+            <img src={item.imageUrl} alt="" />
           ) : <span>Cover unavailable</span>}
 
             <div>

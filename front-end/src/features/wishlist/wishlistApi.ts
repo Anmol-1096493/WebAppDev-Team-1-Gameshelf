@@ -6,6 +6,7 @@ export interface WishlistItem {
   memberName: string
   gameId: string
   gameTitle: string
+  imageUrl: string | null
   priority: number
   note: string
   isFulfilled: boolean

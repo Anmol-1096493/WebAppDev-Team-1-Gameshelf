@@ -251,11 +251,11 @@ export function CollectionDetailPage({
 
       <section className="collection-detail-card">
         <div className="collection-detail-image-wrapper">
-          <img
+          {game.image ? <img
             src={game.image}
             alt={`${game.title} board game`}
             className="collection-detail-image"
-          />
+          /> : <span className="text-muted">No photo available</span>}
         </div>
 
         <div className="collection-detail-content">

@@ -23,9 +23,11 @@ export interface TradeOffer {
 
   offeredGameId: string
   offeredGameTitle: string
+  offeredGameImageUrl: string | null
 
   requestedGameId: string
   requestedGameTitle: string
+  requestedGameImageUrl: string | null
 
   expiresAt: string
   createdAt: string

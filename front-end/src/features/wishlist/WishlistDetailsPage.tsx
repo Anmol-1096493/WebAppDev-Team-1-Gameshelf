@@ -1,4 +1,3 @@
-import { collectionGameImages } from '../collection/gameImages'
 import { useEffect, useState } from 'react'
 import {
   wishlistApi,
@@ -125,8 +124,8 @@ export default function WishlistDetailsPage() {
         <div
           className="wishlist-details-cover"
         >
-          {collectionGameImages[item.gameId] ? (
-            <img src={collectionGameImages[item.gameId]} alt="" />
+          {item.imageUrl ? (
+            <img src={item.imageUrl} alt="" />
           ) : <span>Cover unavailable</span>}
         </div>
 

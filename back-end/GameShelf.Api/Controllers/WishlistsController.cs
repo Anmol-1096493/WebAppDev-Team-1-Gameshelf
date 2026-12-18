@@ -22,7 +22,8 @@ public sealed class WishlistsController(
             item.Game.Title,
             item.Priority,
             item.Note,
-            item.IsFulfilled
+            item.IsFulfilled,
+            item.Game.ImageUrl
         );
     }
 

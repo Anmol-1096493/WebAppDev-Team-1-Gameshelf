@@ -1,0 +1,15 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace GameShelf.Api.Dtos;
+
+/// <summary>Information about a new edition in the shared game catalogue.</summary>
+public sealed record CreateGameDto(
+    [Required, StringLength(150)] string Title,
+    [Required, StringLength(100)] string Publisher,
+    [Range(1, 9999)] int ReleaseYear,
+    [Required, StringLength(80)] string Category,
+    [Range(1, int.MaxValue)] int MinPlayers,
+    [Range(1, int.MaxValue)] int MaxPlayers,
+    [Range(1, int.MaxValue)] int PlayingTimeMinutes,
+    [Required, StringLength(50)] string Language,
+    [Required, StringLength(100)] string Edition);

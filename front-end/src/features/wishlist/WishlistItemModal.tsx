@@ -49,15 +49,12 @@ export default function WishlistItemModal({
     )
   const [notes, setNotes] = useState(item?.notes ?? '')
   const [error, setError] = useState('')
+  const selectedGame = games.find((game) => game.id === gameId)
 
   // Zoek bij bewerken de echte game-GUID in de catalogus.
   useEffect(() => {
     if (item) {
-      const selectedGame = games.find(
-        (game) => game.title === item.gameTitle
-      )
-
-      setGameId(selectedGame?.id ?? '')
+      setGameId(item.gameId)
     }
   }, [item, games])
 
@@ -178,10 +175,13 @@ export default function WishlistItemModal({
               {/* games uit de backend */}
               {games.map((game) => (
                 <option key={game.id} value={game.id}>
-                  {game.title}
+                  {game.title} · {game.edition} · {game.language} ({game.releaseYear})
                 </option>
               ))}
             </select>
+            {selectedGame?.imageUrl && (
+              <img className="wishlist-game-preview" src={selectedGame.imageUrl} alt={`${selectedGame.title} game cover`} />
+            )}
           </div>
 
           {/* Prioriteit */}
