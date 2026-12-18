@@ -121,10 +121,39 @@
 }
 
 .session-card__content {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 4.75rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-4);
   flex: 1 1 auto;
   color: inherit;
+}
+
+.session-card__date {
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1;
+  align-self: start;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-background);
+  color: var(--color-primary);
+}
+
+.session-card__day {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.session-card__month {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-transform: uppercase;
 }
 
 .session-card__details::after {
@@ -489,6 +518,11 @@
 
   .session-card {
     padding: var(--space-3);
+  }
+
+  .session-card__content {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    column-gap: var(--space-3);
   }
 
   .session-card .card__footer {

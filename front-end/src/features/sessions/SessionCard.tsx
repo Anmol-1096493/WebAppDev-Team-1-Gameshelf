@@ -9,10 +9,18 @@ export function SessionCard({ session: s, onSelect }: {
   const isFull = s.confirmedSeats >= s.capacity
   const status = s.isCancelled ? 'Cancelled' : isFull ? 'Full' : 'Seats available'
   const statusClass = s.isCancelled ? 'cancelled' : isFull ? 'full' : 'available'
+  const date = new Date(s.startAt)
+  const day = date.toLocaleDateString(undefined, { day: 'numeric' })
+  const month = date.toLocaleDateString(undefined, { month: 'short' })
+  const weekday = date.toLocaleDateString(undefined, { weekday: 'long' })
 
   return (
     <li className={`card session-card ${s.isCancelled ? 'is-cancelled' : ''}`}>
       <div className="session-card__content">
+        <time className="session-card__date" dateTime={s.startAt} aria-label={formatDate(s.startAt)}>
+          <span className="session-card__day">{day}</span>
+          <span className="session-card__month">{month}</span>
+        </time>
         <div className="card__header">
           <div className="session-card__heading">
             <h3 className="session-card__title">{s.title}</h3>
@@ -23,13 +31,12 @@ export function SessionCard({ session: s, onSelect }: {
         <div className="card__body">
           <p className="session-card__meta">
             <span className="session-icon session-icon--calendar" aria-hidden="true" />
-            <time dateTime={s.startAt}>{formatDate(s.startAt)} · {formatTime(s.startAt)}</time>
+            <time dateTime={s.startAt}>{weekday} · {formatTime(s.startAt)}</time>
           </p>
           <p className="session-card__meta">
             <span className="session-icon session-icon--location" aria-hidden="true" />
             <span>{s.place}</span>
           </p>
-
         </div>
       </div>
       <footer className="card__footer">
