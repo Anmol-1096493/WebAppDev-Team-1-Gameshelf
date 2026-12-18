@@ -132,6 +132,38 @@
   border-radius: var(--radius-md);
 }
 
+.session-card__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
+.session-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.session-status::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--color-success);
+}
+
+.session-status--full::before {
+  background: #d97706;
+}
+
+.session-status--cancelled::before {
+  background: var(--color-danger);
+}
+
 .session-card__title {
   margin: 0;
   font-size: var(--font-size-lg);

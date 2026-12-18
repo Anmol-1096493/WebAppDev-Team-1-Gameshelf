@@ -6,6 +6,10 @@ export function SessionCard({ session: s, onSelect }: {
   session: SessionSummary
   onSelect: (id: string) => void
 }) {
+  const isFull = s.confirmedSeats >= s.capacity
+  const status = s.isCancelled ? 'Cancelled' : isFull ? 'Full' : 'Seats available'
+  const statusClass = s.isCancelled ? 'cancelled' : isFull ? 'full' : 'available'
+
   return (
     <li className={`card session-card ${s.isCancelled ? 'is-cancelled' : ''}`}>
       <div
@@ -21,7 +25,10 @@ export function SessionCard({ session: s, onSelect }: {
         }}
       >
         <div className="card__header">
-          <h3 className="session-card__title">{s.title}</h3>
+          <div className="session-card__heading">
+            <h3 className="session-card__title">{s.title}</h3>
+            <span className={`session-status session-status--${statusClass}`}>{status}</span>
+          </div>
           <p className="text-muted session-card__host">Hosted by {s.hostName}</p>
         </div>
         <div className="card__body">
@@ -40,7 +47,6 @@ export function SessionCard({ session: s, onSelect }: {
             {s.waitingCount > 0 && (
               <span className="badge badge--available">{s.waitingCount} waiting</span>
             )}
-            {s.isCancelled && <span className="badge badge--highlight">Cancelled</span>}
           </div>
           <div
             className="seat-bar"
