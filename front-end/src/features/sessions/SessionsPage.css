@@ -135,15 +135,52 @@
 .session-card__title {
   margin: 0;
   font-size: var(--font-size-lg);
+  overflow-wrap: anywhere;
 }
 
-.session-card__place {
-  margin: 0 0 var(--space-1);
+.session-card__host {
+  margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
 }
 
-.session-card__time {
-  font-weight: 700;
-  color: var(--color-text);
+.session-card__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.session-icon {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 1rem;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid currentColor;
+  color: var(--color-text-muted);
+}
+
+.session-icon--calendar {
+  border-radius: 2px;
+  border-top: 4px solid currentColor;
+}
+
+.session-icon--location {
+  width: 0.75rem;
+  height: 0.75rem;
+  flex-basis: 0.75rem;
+  margin-inline: 0.125rem;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+}
+
+.session-icon--location::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
 }
 
 .session-card .card__footer {

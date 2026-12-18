@@ -21,12 +21,18 @@ export function SessionCard({ session: s, onSelect }: {
         }}
       >
         <div className="card__header">
-          <p className="eyebrow">{formatDate(s.startAt)}</p>
           <h3 className="session-card__title">{s.title}</h3>
+          <p className="text-muted session-card__host">Hosted by {s.hostName}</p>
         </div>
         <div className="card__body">
-          <p className="text-muted session-card__place">📍 {s.place}</p>
-          <p className="text-muted">Hosted by {s.hostName}</p>
+          <p className="session-card__meta">
+            <span className="session-icon session-icon--calendar" aria-hidden="true" />
+            <time dateTime={s.startAt}>{formatDate(s.startAt)} · {formatTime(s.startAt)}</time>
+          </p>
+          <p className="session-card__meta">
+            <span className="session-icon session-icon--location" aria-hidden="true" />
+            <span>{s.place}</span>
+          </p>
           <div className="cluster cluster--tight">
             <span className={`badge ${s.isCancelled ? 'badge--highlight' : 'badge--info'}`}>
               {s.confirmedSeats}/{s.capacity} seats
@@ -48,7 +54,7 @@ export function SessionCard({ session: s, onSelect }: {
         </div>
       </div>
       <footer className="card__footer">
-        <span className="session-card__time text-muted">{formatTime(s.startAt)}</span>
+
         <button
           type="button"
           className="button button--secondary"
