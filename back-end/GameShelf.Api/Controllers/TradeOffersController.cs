@@ -127,6 +127,7 @@ public sealed class TradeOffersController(
         if (CurrentMemberId == Guid.Empty)
             return Unauthorized();
 
+        // Laad de gekoppelde gegevens voor de DTO; filter op verzender of wishlist-eigenaar.
         var offers = await db.TradeOffers
             .AsNoTracking()
             .Include(o => o.OfferedBy)
@@ -154,6 +155,7 @@ public sealed class TradeOffersController(
         if (CurrentMemberId == Guid.Empty)
             return Unauthorized();
 
+        // Laad de gekoppelde gegevens voor de DTO; filter op verzender of wishlist-eigenaar.
         var offers = await db.TradeOffers
             .AsNoTracking()
             .Include(o => o.OfferedBy)
@@ -182,6 +184,7 @@ public sealed class TradeOffersController(
         if (CurrentMemberId == Guid.Empty)
             return Unauthorized();
 
+        // Serializable-transactie: acceptatie, fulfillment en annuleringen horen bij één databasebewerking.
         await using var transaction =
             await db.Database.BeginTransactionAsync(
                 IsolationLevel.Serializable, ct);
@@ -191,6 +194,7 @@ public sealed class TradeOffersController(
         if (offer == null)
             return NotFound(new { error = "Trade offer not found." });
 
+        // Controleer de eigenaar via de ingelogde gebruiker; de frontend bepaalt deze rechten niet.
         if (offer.WishlistItem.OwnerId != CurrentMemberId)
         {
             return StatusCode(403, new
@@ -207,6 +211,7 @@ public sealed class TradeOffersController(
             });
         }
 
+        // Controleer de vervaldatum ook bij directe API-requests.
         if (await IsExpired(offer, ct))
         {
             return BadRequest(new
@@ -223,6 +228,7 @@ public sealed class TradeOffersController(
             });
         }
 
+        // Markeer de gekozen aanbieding als geaccepteerd en de bijbehorende wens als vervuld.
         offer.Status = TradeOfferStatus.Accepted;
 
         offer.WishlistItem.IsFulfilled = true;
@@ -251,6 +257,7 @@ public sealed class TradeOffersController(
         }
 
         await db.SaveChangesAsync(ct);
+        // Bevestig alle wijzigingen samen; zonder commit wordt de transactie teruggedraaid.
         await transaction.CommitAsync(ct);
 
         return Ok(ToDto(offer, await GetValidityDays(ct)));
@@ -270,6 +277,7 @@ public sealed class TradeOffersController(
         if (offer == null)
             return NotFound(new { error = "Trade offer not found." });
 
+        // Controleer de eigenaar via de ingelogde gebruiker
         if (offer.WishlistItem.OwnerId != CurrentMemberId)
         {
             return StatusCode(403, new
@@ -286,6 +294,7 @@ public sealed class TradeOffersController(
             });
         }
 
+        // Controleer de vervaldatum ook bij directe API-requests.
         if (await IsExpired(offer, ct))
         {
             return BadRequest(new
@@ -315,6 +324,7 @@ public sealed class TradeOffersController(
         if (offer == null)
             return NotFound(new { error = "Trade offer not found." });
 
+        // Alleen de oorspronkelijke verzender mag annuleren.
         if (offer.OfferedById != CurrentMemberId)
         {
             return StatusCode(403, new
@@ -331,6 +341,7 @@ public sealed class TradeOffersController(
             });
         }
 
+        // Controleer de vervaldatum ook bij directe API-requests
         if (await IsExpired(offer, ct))
         {
             return BadRequest(new
@@ -346,6 +357,7 @@ public sealed class TradeOffersController(
         return Ok(ToDto(offer, await GetValidityDays(ct)));
     }
 
+    // Gedeelde query voor accept, reject en cancel, inc relaties voor de response.
     private async Task<TradeOffer?> FindOffer(
         Guid id,
         CancellationToken ct)
@@ -369,6 +381,7 @@ public sealed class TradeOffersController(
             offer.CreatedAt.AddDays(await GetValidityDays(ct));
     }
 
+    // na 14 dagen vervalt
     private async Task<int> GetValidityDays(CancellationToken ct)
     {
         var policy = await db.ClubPolicies
@@ -394,6 +407,7 @@ public sealed class TradeOffersController(
             RequestedGameTitle: offer.RequestedGame.Title,
             CreatedAt: offer.CreatedAt,
             Status: offer.Status,
+            // De vervaldatum wordt berekend, niet als aparte status in de database opgeslagen.
             ExpiresAt: offer.CreatedAt.AddDays(validityDays)
         );
     }

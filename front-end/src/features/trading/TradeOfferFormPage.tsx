@@ -45,6 +45,7 @@ export default function TradeOfferFormPage() {
       }
 
       try {
+        // Haal de wens en catalogus parallel op via de backend-API
         const [wishlistItem, games] = await Promise.all([
           wishlistApi.getById(itemId),
           request<CatalogueGame[]>('/api/games'),
@@ -114,6 +115,7 @@ export default function TradeOfferFormPage() {
     setSubmitting(true)
 
     try {
+      // Stuur de twee GUIDs naar TradeOffersController; die bepaalt verzender en beginstatus.
       await tradingApi.create({
         wishlistItemId: item.id,
         requestedGameId: requestedGameId,

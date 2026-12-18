@@ -40,9 +40,11 @@ function getErrorMessage(error: unknown): string {
 }
 
 export default function TradeOffersPage() {
+  // Werk de huidige tijd elke seconde bij zodat verlopen aanbiedingen vanzelf veranderen.
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    // Ruim de timer op wanneer de component verdwijnt.
     return () => window.clearInterval(timer)
   }, [])
 
@@ -85,6 +87,7 @@ export default function TradeOffersPage() {
   const visibleOffers =
     tab === 'incoming' ? receivedOffers : sentOffers
 
+  // Koppel de gekozen knop aan het juiste POST-endpoint in tradingApi.
   async function handleAction(
     offerId: string,
     action: OfferAction
@@ -101,6 +104,7 @@ export default function TradeOffersPage() {
         await tradingApi.cancel(offerId)
       }
 
+      // Haal beide lijsten opnieuw op zodat ook automatisch geannuleerde offers zichtbaar worden.
       await loadOffers()
     } catch (err: unknown) {
       setError(getErrorMessage(err))
@@ -202,6 +206,7 @@ export default function TradeOffersPage() {
       {!loading && (
         <div className="trade-offers-list">
           {visibleOffers.map((offer) => {
+            // EXPIRED is een afgeleide weergavestatus: alleen OPEN offers kunnen verlopen.
             const expired = offer.status === TradeOfferStatus.Open &&
               now >= new Date(offer.expiresAt).getTime()
             const displayStatus = expired ? 'EXPIRED' : getStatusLabel(offer.status)
