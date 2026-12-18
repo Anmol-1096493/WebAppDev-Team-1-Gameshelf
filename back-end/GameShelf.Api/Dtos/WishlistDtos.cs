@@ -2,7 +2,7 @@ using GameShelf.Api.Models;
 
 namespace GameShelf.Api.Dtos;
 
-public sealed record WishlistItemDto(
+// Bepaalt welke wishlistgegevens de backend naar de frontend stuurt.
     Guid Id,
     Guid OwnerId,
     string MemberName,
@@ -14,6 +14,7 @@ public sealed record WishlistItemDto(
     string? ImageUrl = null
 );
 
+// POST-body de frontend levert alleen de invulbare velden aan.
 public sealed record CreateWishlistItemDto(
     Guid GameId,
     WishPriority Priority,

@@ -1,5 +1,6 @@
 import { request } from '../../api'
 
+//  nmrs komen overeen met TradeOfferStatus in WishlistModels.cs.
 export const TradeOfferStatus = {
   Open: 0,
   Accepted: 1,
@@ -29,6 +30,7 @@ export interface TradeOffer {
   requestedGameTitle: string
   requestedGameImageUrl: string | null
 
+  // Berekende vervaldatum uit TradeOfferDto; gebruikt door TradeOffersPage.
   expiresAt: string
   createdAt: string
   status: TradeOfferStatus
@@ -49,9 +51,11 @@ export const tradingApi = {
       body: JSON.stringify(input),
     }),
 
+  // GET sent: alleen aanbiedingen van de ingelogde verzender.
   getSent: () =>
     request<TradeOffer[]>('/api/trade-offers/sent'),
 
+  // GET received: aanbiedingen op de wishlist van de ingelogde eigenaar.
   getReceived: () =>
     request<TradeOffer[]>('/api/trade-offers/received'),
 
@@ -67,6 +71,7 @@ export const tradingApi = {
       method: 'POST',
     }),
 
+  // POST cancel: de backend controleert of de gebruiker de verzender is.
   cancel: (id: string) =>
     request<TradeOffer>(`/api/trade-offers/${id}/cancel`, {
       method: 'POST',
