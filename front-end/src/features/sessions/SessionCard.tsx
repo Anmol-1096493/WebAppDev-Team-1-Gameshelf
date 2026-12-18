@@ -12,18 +12,7 @@ export function SessionCard({ session: s, onSelect }: {
 
   return (
     <li className={`card session-card ${s.isCancelled ? 'is-cancelled' : ''}`}>
-      <div
-        className="session-card__clickable"
-        role="button"
-        tabIndex={0}
-        onClick={() => onSelect(s.id)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            onSelect(s.id)
-          }
-        }}
-      >
+      <div className="session-card__content">
         <div className="card__header">
           <div className="session-card__heading">
             <h3 className="session-card__title">{s.title}</h3>
@@ -50,10 +39,11 @@ export function SessionCard({ session: s, onSelect }: {
         </p>
         <button
           type="button"
-          className="button button--secondary"
+          className="button button--secondary session-card__details"
+          aria-label={`Details for ${s.title}`}
           onClick={() => onSelect(s.id)}
         >
-          View
+          Details <span aria-hidden="true">→</span>
         </button>
       </footer>
     </li>

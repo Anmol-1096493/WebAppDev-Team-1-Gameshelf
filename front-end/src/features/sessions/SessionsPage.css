@@ -118,18 +118,23 @@
   box-shadow: var(--shadow-md);
 }
 
-.session-card__clickable {
+.session-card__content {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  cursor: pointer;
   color: inherit;
 }
 
-.session-card__clickable:focus-visible {
+.session-card__details::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.session-card:focus-within {
   outline: 3px solid var(--color-focus);
-  outline-offset: -3px;
-  border-radius: var(--radius-md);
+  outline-offset: 2px;
 }
 
 .session-card__heading {
