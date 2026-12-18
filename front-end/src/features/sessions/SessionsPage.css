@@ -460,8 +460,9 @@
 /* ---------- Empty state ---------- */
 
 .sessions-page .empty-state {
-  margin-top: var(--space-5);
+  margin-top: 0;
   max-width: 30rem;
+  box-shadow: none;
 }
 
 /* ---------- Responsive ---------- */
@@ -473,6 +474,31 @@
 }
 
 @media (max-width: 32rem) {
+  .sessions-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .sessions-heading .button {
+    align-self: stretch;
+  }
+
+  .session-toolbar {
+    gap: var(--space-2);
+  }
+
+  .session-card {
+    padding: var(--space-3);
+  }
+
+  .session-card .card__footer {
+    gap: var(--space-2);
+  }
+
+  .session-card__details {
+    min-height: 2.75rem;
+  }
+
   :where(.sessions-page, .session-modal) .cluster--form {
     flex-direction: column;
   }
