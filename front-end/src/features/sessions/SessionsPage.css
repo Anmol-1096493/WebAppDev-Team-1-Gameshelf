@@ -215,6 +215,12 @@
   border-radius: 50%;
 }
 
+.session-card__seats {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
 .session-card .card__footer {
   border-top: 1px solid var(--color-surface);
 }

@@ -40,27 +40,14 @@ export function SessionCard({ session: s, onSelect }: {
             <span className="session-icon session-icon--location" aria-hidden="true" />
             <span>{s.place}</span>
           </p>
-          <div className="cluster cluster--tight">
-            <span className={`badge ${s.isCancelled ? 'badge--highlight' : 'badge--info'}`}>
-              {s.confirmedSeats}/{s.capacity} seats
-            </span>
-            {s.waitingCount > 0 && (
-              <span className="badge badge--available">{s.waitingCount} waiting</span>
-            )}
-          </div>
-          <div
-            className="seat-bar"
-            aria-label={`${s.confirmedSeats} of ${s.capacity} seats confirmed`}
-          >
-            <div
-              className="seat-bar__fill"
-              style={{ width: `${Math.min(100, (s.confirmedSeats / s.capacity) * 100)}%` }}
-            />
-          </div>
+
         </div>
       </div>
       <footer className="card__footer">
-
+        <p className="session-card__seats">
+          {s.confirmedSeats} of {s.capacity} seats filled
+          {s.waitingCount > 0 && <span> · {s.waitingCount} waiting</span>}
+        </p>
         <button
           type="button"
           className="button button--secondary"
