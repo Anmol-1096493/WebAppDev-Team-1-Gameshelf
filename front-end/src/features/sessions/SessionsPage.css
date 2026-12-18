@@ -20,6 +20,29 @@
   min-width: 0;
 }
 
+/* ---------- Page heading ---------- */
+
+.sessions-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.sessions-heading h1 {
+  margin: 0 0 var(--space-2);
+}
+
+.sessions-heading p {
+  margin: 0;
+}
+
+.sessions-heading .button {
+  border-radius: 6px;
+  box-shadow: none;
+}
+
 /* ---------- Toolbar ---------- */
 
 .session-toolbar {

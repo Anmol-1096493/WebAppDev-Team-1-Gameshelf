@@ -13,12 +13,16 @@ export function SessionsPage({ member }: { member: Member }) {
 
   return (
     <section className="sessions-page" aria-labelledby="page-title">
-      <p className="eyebrow">Game nights</p>
-      <h1 id="page-title">Sessions</h1>
-      <p className="text-muted">
-        Host a game session or join another member’s table. When all seats are taken,
-        you can join the waiting list.
-      </p>
+      <header className="sessions-heading">
+        <div>
+          <h1 id="page-title">Sessions</h1>
+          <p className="text-muted">Plan a game night or join another table.</p>
+        </div>
+        <button className="button button--primary" type="button"
+          disabled={sessions.loading} onClick={sessions.openCreate}>
+          + New session
+        </button>
+      </header>
 
       {/* Bij een open formulier staat de foutmelding in de pop-up zelf. */}
       {sessions.error && !sessions.openSessionId && !sessions.creating && (
@@ -26,9 +30,6 @@ export function SessionsPage({ member }: { member: Member }) {
       )}
 
       <div className="cluster session-toolbar">
-        <button className="button button--primary" type="button" disabled={sessions.loading} onClick={sessions.openCreate}>
-          + Host a session
-        </button>
         <button className="button button--secondary" type="button"
           disabled={sessions.loading} onClick={sessions.reload}>
           Refresh
