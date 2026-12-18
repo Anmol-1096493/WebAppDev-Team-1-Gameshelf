@@ -41,6 +41,15 @@ export function SessionsPage({ member }: { member: Member }) {
         </button>
       </div>
 
+      <div className="sessions-list-heading">
+        <h2>Game sessions</h2>
+        {!sessions.loading && (
+          <span className="text-muted" role="status">
+            {sessions.summaries.length} {sessions.summaries.length === 1 ? 'session' : 'sessions'}
+          </span>
+        )}
+      </div>
+
       {/* Toon tijdens ophalen een laadmelding en daarna de lijst met sessiekaarten. */}
       {sessions.loading ? (
         <p className="text-muted" role="status">Loading sessions…</p>
@@ -48,6 +57,10 @@ export function SessionsPage({ member }: { member: Member }) {
         sessions.summaries.length === 0 && sessions.search.trim()
           ? <p role="status">No sessions match your search.</p>
           : <SessionList sessions={sessions.summaries} onSelect={sessions.openDetail} />
+      )}
+
+      {!sessions.loading && sessions.summaries.length > 0 && (
+        <p className="session-waitlist-note text-muted">Full sessions have a waiting list.</p>
       )}
 
       {/* Het aanmaakformulier verschijnt alleen als de gebruiker op Host a session klikt. */}
