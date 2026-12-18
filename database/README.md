@@ -251,3 +251,18 @@ python3 database/verify_database.py
 ```
 
 Bij de implementatie zijn daarnaast een nieuwe database, de upgrade van de oorspronkelijke database, herhaald opstarten, wachtwoordbehoud en de sessie-API met wachtlijst en rechten getest.
+# Realistische spelcatalogus
+
+De demo bevat 12 speluitgaven, met uitgever, taal, editie, spelersaantal, speelduur en een echte foto.
+`GameCatalogueSeeder` voegt deze gegevens eenmalig toe (seedversie `real-games-v1`).
+Bestaande spel-IDs blijven behouden, zodat collecties, sessie-inschrijvingen en uitleenexemplaren blijven werken.
+De seed draait bij het starten van de API; een herstart zet wijzigingen van gebruikers niet terug.
+
+Alleen de database bijwerken, zonder de webserver te starten:
+
+```sh
+dotnet run --project back-end/GameShelf.Api -- --initialize-database
+```
+
+Foto's staan lokaal in `front-end/public/game-images`; de API bewaart het pad in `Games.ImageUrl`.
+De frontend serveert deze bestanden op `/game-images/…`. Zie `SOURCES.md` in die map voor bronnen en beeldrechten.

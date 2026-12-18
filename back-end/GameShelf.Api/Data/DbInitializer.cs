@@ -24,6 +24,7 @@ public static class DbInitializer
             .AnyAsync();
         if (passwordsInitialized)
         {
+            await GameCatalogueSeeder.SeedAsync(db);
             // A restart must not recreate demo records that a member has intentionally removed.
             await transaction.CommitAsync();
             return;
@@ -156,6 +157,7 @@ public static class DbInitializer
         await db.SaveChangesAsync();
         await db.Database.ExecuteSqlRawAsync(
             "INSERT INTO \"__GameShelfSeedHistory\" (\"Key\", \"AppliedAt\") VALUES ('club-demo-v1', {0})", now.ToString("O"));
+        await GameCatalogueSeeder.SeedAsync(db);
         await transaction.CommitAsync();
     }
 
