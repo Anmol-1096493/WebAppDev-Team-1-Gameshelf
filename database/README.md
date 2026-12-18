@@ -200,9 +200,9 @@ De opdracht noemt geen numerieke termijnen. De demo gebruikt **30 dagen** maxima
 
 Gebruikersnamen: `jeffrey`, `anmol`, `sasha`, `priya`, `liam`, `artur`, `sanne`, `mark`, `lisa`, `tom`, `eva`. `jeffrey` is commissielid. Alle demoaccounts gebruiken **Admin001**.
 
-De database bewaart uitsluitend `PasswordHash`: PBKDF2-HMAC-SHA256 met 600.000 iteraties, een eigen willekeurige salt van 16 bytes per account en een hash van 32 bytes. Het formaat is `iterations.saltBase64.hashBase64`. Wachtwoorden en hashes worden niet teruggestuurd door de API. Oudere geldige hashes worden bij login zo nodig vernieuwd.
+De database bewaart uitsluitend `PasswordHash`, gehasht met BCrypt.Net-Next. BCrypt slaat de cost en willekeurige salt op in dezelfde hash. Wachtwoorden en hashes worden niet teruggestuurd door de API.
 
-De upgrade stelt de huidige accounts eenmalig in op `Admin001`. De marker `club-demo-v1` voorkomt dat een latere herstart opnieuw wachtwoorden reset, sessies overschrijft of bewust verwijderde demo-inhoud opnieuw toevoegt. Demo-inhoud wordt alleen bij de eerste volledige initialisatie toegevoegd.
+De marker `bcrypt-passwords-v1` vernieuwt bestaande hashes van demoaccounts wanneer hun wachtwoord nog `Admin001` is. Andere bestaande accounts behouden hun wachtwoord en worden bij een succesvolle login omgezet naar BCrypt, indien het wachtwoord geschikt is. De `club-demo-v1` marker voorkomt dat demo-inhoud bij elke herstart opnieuw wordt aangemaakt.
 
 ## Starten en opnieuw aanmaken
 
@@ -247,6 +247,7 @@ De werkdatabase en back-ups worden door Git genegeerd. Alleen de expliciete demo
 ## Controle
 
 ```sh
+python3 -m pip install bcrypt
 python3 database/verify_database.py
 ```
 

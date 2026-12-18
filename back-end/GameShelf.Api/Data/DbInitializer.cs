@@ -25,6 +25,7 @@ public static class DbInitializer
         if (passwordsInitialized)
         {
             await GameCatalogueSeeder.SeedAsync(db);
+            await UpgradeDemoPasswordsAsync(db);
             // A restart must not recreate demo records that a member has intentionally removed.
             await transaction.CommitAsync();
             return;
@@ -50,8 +51,9 @@ public static class DbInitializer
             db.Members.Add(member);
             members.Add(member);
         }
-        // Reset all existing accounts once; every hash gets a different random salt.
-        foreach (var member in members) member.PasswordHash = PasswordHasher.Hash(DefaultPassword);
+        // Older members without credentials receive the demo password once.
+        foreach (var member in members.Where(m => string.IsNullOrWhiteSpace(m.PasswordHash)))
+            member.PasswordHash = PasswordHasher.Hash(DefaultPassword);
         await db.SaveChangesAsync();
 
         var games = await db.Games.ToListAsync();
@@ -158,7 +160,28 @@ public static class DbInitializer
         await db.Database.ExecuteSqlRawAsync(
             "INSERT INTO \"__GameShelfSeedHistory\" (\"Key\", \"AppliedAt\") VALUES ('club-demo-v1', {0})", now.ToString("O"));
         await GameCatalogueSeeder.SeedAsync(db);
+        await UpgradeDemoPasswordsAsync(db);
         await transaction.CommitAsync();
+    }
+
+    private static async Task UpgradeDemoPasswordsAsync(GameShelfDbContext db)
+    {
+        const string version = "bcrypt-passwords-v1";
+        if (await db.Database.SqlQueryRaw<string>(
+            "SELECT \"Key\" AS \"Value\" FROM \"__GameShelfSeedHistory\" WHERE \"Key\" = {0}", version).AnyAsync()) return;
+
+        // The known demo password can be upgraded without asking members to sign in again.
+        // Other existing passwords are upgraded by AuthService after a successful login.
+        var members = await db.Members.ToListAsync();
+        foreach (var member in members.Where(m => PasswordHasher.NeedsRehash(m.PasswordHash)))
+        {
+            if (PasswordHasher.Verify(DefaultPassword, member.PasswordHash))
+                member.PasswordHash = PasswordHasher.Hash(DefaultPassword);
+        }
+        await db.SaveChangesAsync();
+        await db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO \"__GameShelfSeedHistory\" (\"Key\", \"AppliedAt\") VALUES ({0}, {1})",
+            version, DateTimeOffset.UtcNow.ToString("O"));
     }
 
     private static Guid Id(int group, int number) => Guid.Parse($"{group}0000000-0000-0000-0000-{number:000000000000}");
