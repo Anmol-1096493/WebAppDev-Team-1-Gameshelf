@@ -12,7 +12,9 @@ public sealed class WishlistsController(
     GameShelfDbContext db
 ) : AuthenticatedController
 {
-// Zet de wishlistgegevens uit de database om naar gegevens die de frontend kan gebruiken
+    // Zet de wishlistgegevens uit de database om naar gegevens die de frontend kan gebruiken.
+    private static WishlistItemDto ToDto(WishlistItem item)
+    {
         return new WishlistItemDto(
             item.Id,
             item.OwnerId,
