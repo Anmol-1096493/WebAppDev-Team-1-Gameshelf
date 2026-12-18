@@ -3,26 +3,25 @@ using System.Text;
 
 namespace GameShelf.Api.Services;
 
-/// <summary>
-/// PBKDF2-HMAC-SHA256 password hashing. Salts are stored alongside the hash in
-/// the format <c>iterations.saltBase64.hashBase64</c>.
-/// </summary>
+/// <summary>BCrypt password hashing. Existing PBKDF2 hashes can still be checked during migration.</summary>
 public static class PasswordHasher
 {
-    private const int Iterations = 600_000;
     private const int SaltBytes = 16;
     private const int HashBytes = 32;
 
-    public static string Hash(string password)
-    {
-        var salt = RandomNumberGenerator.GetBytes(SaltBytes);
-        var hash = Rfc2898DeriveBytes.Pbkdf2(
-            Encoding.UTF8.GetBytes(password), salt, Iterations, HashAlgorithmName.SHA256, HashBytes);
-        return $"{Iterations}.{Convert.ToBase64String(salt)}.{Convert.ToBase64String(hash)}";
-    }
+    public static string Hash(string password) => BCrypt.Net.BCrypt.HashPassword(password);
 
     public static bool Verify(string password, string stored)
     {
+        if (stored.StartsWith("$2", StringComparison.Ordinal))
+        {
+            if (Encoding.UTF8.GetByteCount(password) > 72 || password.Contains('\0')) return false;
+            try { return BCrypt.Net.BCrypt.Verify(password, stored); }
+            catch (BCrypt.Net.SaltParseException) { return false; }
+            catch (ArgumentException) { return false; }
+        }
+
+        // Legacy PBKDF2 format: iterations.saltBase64.hashBase64.
         var parts = stored.Split('.');
         if (parts.Length != 3 || !int.TryParse(parts[0], out var iterations) || iterations < 1 || iterations > 2_000_000)
             return false;
@@ -43,5 +42,5 @@ public static class PasswordHasher
 
     // Upgrade older hashes after a successful login without changing the password.
     public static bool NeedsRehash(string stored)
-        => !int.TryParse(stored.Split('.')[0], out var iterations) || iterations < Iterations;
+        => !stored.StartsWith("$2", StringComparison.Ordinal);
 }

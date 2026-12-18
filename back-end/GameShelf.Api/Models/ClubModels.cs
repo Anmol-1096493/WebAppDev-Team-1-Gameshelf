@@ -11,7 +11,7 @@ public sealed class Member : IEntity
     public string UserName { get; set; } = string.Empty;
     public bool IsCommittee { get; set; }
 
-    /// <summary>PBKDF2 hash of the member's password. Never returned to clients.</summary>
+    /// <summary>Password hash of the member's password. Never returned to clients.</summary>
     public string PasswordHash { get; set; } = string.Empty;
 }
 
