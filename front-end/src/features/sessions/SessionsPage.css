@@ -99,9 +99,9 @@
 
 .session-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: var(--space-4);
-  margin: var(--space-5) 0 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -392,11 +392,13 @@
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 32rem) {
+@media (max-width: 48rem) {
   .session-grid {
     grid-template-columns: 1fr;
   }
+}
 
+@media (max-width: 32rem) {
   :where(.sessions-page, .session-modal) .cluster--form {
     flex-direction: column;
   }
