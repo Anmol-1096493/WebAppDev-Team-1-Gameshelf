@@ -1,8 +1,10 @@
 import { useState } from 'react'
-import { auth, type Member } from '../../api.ts'
+import { useAuth } from '../../auth/AuthContext'
+import { errorMessage } from '../../api/http'
 import './LoginPage.css'
 
-export default function LoginPage({ onLoggedIn }: { onLoggedIn: (m: Member) => void }) {
+export default function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }) {
+  const { login } = useAuth()
   const [userName, setUserName] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -14,10 +16,10 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (m: Member) => v
     setBusy(true)
     setError(null)
     try {
-      const member = await auth.login(userName.trim(), password)
-      onLoggedIn(member)
+      await login(userName.trim(), password)
+      onLoggedIn()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Login failed')
+      setError(errorMessage(e, 'Login failed'))
     } finally {
       setBusy(false)
     }
@@ -71,6 +73,7 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (m: Member) => v
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
+      <p className="text-muted">New member? <a href="/register">Register</a></p>
       <details className="login-demo">
         <summary>Demo accounts</summary>
         <p>jeffrey (committee), artur, anmol, sasha, priya, liam.</p>

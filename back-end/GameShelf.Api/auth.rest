@@ -1,0 +1,29 @@
+@baseUrl = http://localhost:5080
+
+### Login as committee member
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "userName": "jeffrey",
+  "password": "Admin001"
+}
+
+### Current user
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Own collection
+GET {{baseUrl}}/api/collections
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Register a regular member (choose a unique username first)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "New Member",
+  "userName": "newmember",
+  "password": "ExamplePass123"
+}

@@ -1,4 +1,3 @@
-import { collectionGameImages } from '../collection/gameImages'
 import { useCallback, useEffect, useState } from 'react'
 import {
   tradingApi,
@@ -40,9 +39,11 @@ function getErrorMessage(error: unknown): string {
 }
 
 export default function TradeOffersPage() {
+  // Werk de huidige tijd elke seconde bij zodat verlopen aanbiedingen vanzelf veranderen.
   const [now, setNow] = useState(Date.now)
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    // Ruim de timer op wanneer de component verdwijnt.
     return () => window.clearInterval(timer)
   }, [])
 
@@ -85,6 +86,7 @@ export default function TradeOffersPage() {
   const visibleOffers =
     tab === 'incoming' ? receivedOffers : sentOffers
 
+  // Koppel de gekozen knop aan het juiste POST-endpoint in tradingApi.
   async function handleAction(
     offerId: string,
     action: OfferAction
@@ -101,6 +103,7 @@ export default function TradeOffersPage() {
         await tradingApi.cancel(offerId)
       }
 
+      // Haal beide lijsten opnieuw op zodat ook automatisch geannuleerde offers zichtbaar worden.
       await loadOffers()
     } catch (err: unknown) {
       setError(getErrorMessage(err))
@@ -202,6 +205,7 @@ export default function TradeOffersPage() {
       {!loading && (
         <div className="trade-offers-list">
           {visibleOffers.map((offer) => {
+            // EXPIRED is een afgeleide weergavestatus: alleen OPEN offers kunnen verlopen.
             const expired = offer.status === TradeOfferStatus.Open &&
               now >= new Date(offer.expiresAt).getTime()
             const displayStatus = expired ? 'EXPIRED' : getStatusLabel(offer.status)
@@ -245,8 +249,8 @@ export default function TradeOffersPage() {
                 <div className="trade-offer-exchange">
                   <div>
                     <span>Offered Game</span>
-                    {collectionGameImages[offer.offeredGameId] ? (
-                      <img className="trade-offer-game-cover" src={collectionGameImages[offer.offeredGameId]} alt="" />
+                    {offer.offeredGameImageUrl ? (
+                      <img className="trade-offer-game-cover" src={offer.offeredGameImageUrl} alt="" />
                     ) : <span>Cover unavailable</span>}
                     <strong>{offer.offeredGameTitle}</strong>
                   </div>
@@ -260,8 +264,8 @@ export default function TradeOffersPage() {
 
                   <div>
                     <span>Requested Return Game</span>
-                    {collectionGameImages[offer.requestedGameId] ? (
-                      <img className="trade-offer-game-cover" src={collectionGameImages[offer.requestedGameId]} alt="" />
+                    {offer.requestedGameImageUrl ? (
+                      <img className="trade-offer-game-cover" src={offer.requestedGameImageUrl} alt="" />
                     ) : <span>Cover unavailable</span>}
                     <strong>{offer.requestedGameTitle}</strong>
                   </div>

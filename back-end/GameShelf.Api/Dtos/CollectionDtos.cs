@@ -17,13 +17,21 @@ public sealed record CollectionRecordDto(
     CollectionStatus Status,
     int PlayCount,
     int? Rating,
-    string Note);
+    string Note,
+    string? ImageUrl = null,
+    bool HasCustomPhoto = false);
 
 /// <summary>
 /// Contains the information needed to add a game to a collection.
 /// </summary>
 public sealed record CreateCollectionRecordDto(
-    Guid GameId);
+    Guid? GameId = null,
+    string? PhotoDataUrl = null,
+    CreateGameDto? NewGame = null,
+    CollectionStatus Status = CollectionStatus.NotPlayed,
+    int PlayCount = 0,
+    int? Rating = null,
+    string? Note = null);
 
 
 /// <summary>
@@ -33,4 +41,6 @@ public sealed record UpdateCollectionRecordDto(
     CollectionStatus Status,
     int PlayCount,
     int? Rating,
-    string Note);
+    string Note,
+    string? PhotoDataUrl = null,
+    bool RemovePhoto = false);

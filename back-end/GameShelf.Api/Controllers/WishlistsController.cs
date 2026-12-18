@@ -12,6 +12,7 @@ public sealed class WishlistsController(
     GameShelfDbContext db
 ) : AuthenticatedController
 {
+    // Zet de wishlistgegevens uit de database om naar gegevens die de frontend kan gebruiken.
     private static WishlistItemDto ToDto(WishlistItem item)
     {
         return new WishlistItemDto(
@@ -22,7 +23,8 @@ public sealed class WishlistsController(
             item.Game.Title,
             item.Priority,
             item.Note,
-            item.IsFulfilled
+            item.IsFulfilled,
+            item.Game.ImageUrl
         );
     }
 
@@ -31,6 +33,7 @@ public sealed class WishlistsController(
     public async Task<ActionResult<List<WishlistItemDto>>> GetAll(
         CancellationToken ct)
     {
+        // AsNoTracking is geschikt voor lezen; Include haalt de gekoppelde eigenaar en game op.
         var items = await db.WishlistItems
             .AsNoTracking()
             .Include(w => w.Owner)
@@ -50,6 +53,7 @@ public sealed class WishlistsController(
             .AsNoTracking()
             .Include(w => w.Owner)
             .Include(w => w.Game)
+            // Filter op de ingelogde gebruiker voor My Wishlist.
             .Where(w => w.OwnerId == CurrentMemberId)
             .OrderBy(w => w.Game.Title)
             .ToListAsync(ct);
@@ -81,6 +85,7 @@ public sealed class WishlistsController(
         CreateWishlistItemDto input,
         CancellationToken ct)
     {
+        // Valideer de prioriteit en notitie voordat gegevens worden opgeslagen.
         if (!Enum.IsDefined(input.Priority))
             return BadRequest(new { error = "Invalid priority." });
 
@@ -93,6 +98,7 @@ public sealed class WishlistsController(
         if (!gameExists)
             return BadRequest(new { error = "Game does not exist." });
 
+        // Voorkom dat dezelfde gebruiker hetzelfde spel dubbel toevoegt.
         var alreadyExists = await db.WishlistItems
             .AnyAsync(w =>
                 w.OwnerId == CurrentMemberId &&
@@ -101,6 +107,7 @@ public sealed class WishlistsController(
         if (alreadyExists)
             return Conflict(new { error = "This game is already on your wishlist." });
 
+        // De eigenaar komt uit de authenticatie, niet uit de request-body.
         var item = new WishlistItem
         {
             Id = Guid.NewGuid(),
@@ -143,12 +150,14 @@ public sealed class WishlistsController(
         if (item is null)
             return NotFound(new { error = "Wishlist item not found." });
 
+        // Alleen de eigenaar mag wijzigen; een vervulde wens mag niet meer worden bewerkt.
         if (item.OwnerId != CurrentMemberId)
             return Forbid();
 
         if (item.IsFulfilled)
             return Conflict(new { error = "A fulfilled wishlist item cannot be edited." });
 
+        // Valideer de prioriteit en notitie voordat gegevens worden opgeslagen.
         if (!Enum.IsDefined(input.Priority))
             return BadRequest(new { error = "Invalid priority." });
 
@@ -170,6 +179,7 @@ public sealed class WishlistsController(
         if (duplicate)
             return Conflict(new { error = "This game is already on your wishlist." });
 
+        // EF Core volgt de wijzigingen aan dit object en schrijft ze met SaveChangesAsync weg.
         item.GameId = input.GameId;
         item.Game = game;
         item.Priority = input.Priority;

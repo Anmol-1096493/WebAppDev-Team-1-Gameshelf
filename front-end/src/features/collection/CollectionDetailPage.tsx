@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { request, type CollectionRecord, type Game } from "../../api";
 import type {
-  CollectionGame,
+  CollectionFormInput,
   CollectionGameDetail,
   CollectionStatus,
 } from "../../types/CollectionGame";
@@ -72,7 +72,8 @@ export function CollectionDetailPage({
               id: record.id,
               gameId: record.gameId,
               title: record.gameTitle,
-              image: collectionGameImages[record.gameId] ?? "",
+              image: record.imageUrl ?? collectionGameImages[record.gameId] ?? "",
+              hasCustomPhoto: record.hasCustomPhoto,
               edition: record.edition,
               minPlayers: record.minPlayers,
               maxPlayers: record.maxPlayers,
@@ -123,41 +124,33 @@ export function CollectionDetailPage({
     loadGames();
   }, []);
 
-  // Update the collection record
-  async function handleUpdateRecord(record: {
-    gameId: string;
-    status: CollectionStatus;
-    playCount: number;
-    rating: number | null;
-    notes: string;
-  }) {
+  async function handleUpdateRecord(record: CollectionFormInput) {
     if (!game) return;
 
     try {
       setSaving(true);
       setError(null);
 
-      await request<unknown>(`/api/collections/${game.id}`, {
+      const updated = await request<CollectionRecord>(`/api/collections/${game.id}`, {
         method: "PUT",
         body: JSON.stringify({
           status: mapStatusToNumber(record.status),
           playCount: record.playCount,
           rating: record.rating,
           note: record.notes,
+          photoDataUrl: record.photoDataUrl,
+          removePhoto: record.removePhoto,
         }),
       });
 
-      const updatedRecord: CollectionGame = {
-        ...game,
-        status: record.status,
-        playCount: record.playCount,
-        rating: record.rating,
-        notes: record.notes,
-      };
-
       setGame({
         ...game,
-        ...updatedRecord,
+        image: updated.imageUrl ?? collectionGameImages[updated.gameId] ?? "",
+        hasCustomPhoto: updated.hasCustomPhoto,
+        status: mapStatus(updated.status),
+        playCount: updated.playCount,
+        rating: updated.rating,
+        notes: updated.note,
       });
 
       setEditing(false);
@@ -209,7 +202,7 @@ export function CollectionDetailPage({
     );
   }
 
-  if (error || !game) {
+  if (!game || (error && !editing)) {
     return (
       <main className="collection-detail-page">
         <a href="/collections" className="collection-detail-back-link">
@@ -231,6 +224,7 @@ export function CollectionDetailPage({
           className="collection-detail-back-link"
           onClick={(event) => {
             event.preventDefault();
+            setError(null);
             setEditing(false);
           }}
         >
@@ -259,11 +253,11 @@ export function CollectionDetailPage({
 
       <section className="collection-detail-card">
         <div className="collection-detail-image-wrapper">
-          <img
+          {game.image ? <img
             src={game.image}
             alt={`${game.title} board game`}
             className="collection-detail-image"
-          />
+          /> : <span className="text-muted">No photo available</span>}
         </div>
 
         <div className="collection-detail-content">

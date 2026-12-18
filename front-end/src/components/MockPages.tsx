@@ -1,3 +1,4 @@
+import { CataloguePage } from '../features/catalogue/CataloguePage'
 import type { Member } from '../api.ts'
 import type { PageId } from './AppShell.tsx'
 import './MockPages.css'
@@ -67,68 +68,7 @@ export function CollectionsPage() {
 
 /* ---------- Catalogue (club games) ---------- */
 
-type CatalogueGame = {
-  title: string
-  players: string
-  copies: number
-  available: number
-  emoji: string
-}
-
-const catalogueGames: CatalogueGame[] = [
-  { title: 'Catan', players: '3–4', copies: 3, available: 2, emoji: '🏔️' },
-  { title: 'Codenames', players: '2–8', copies: 4, available: 4, emoji: '🕵️' },
-  { title: 'Ticket to Ride', players: '2–5', copies: 2, available: 1, emoji: '🚂' },
-  { title: 'Dixit', players: '3–6', copies: 2, available: 0, emoji: '🐇' },
-  { title: 'Avalon', players: '5–10', copies: 3, available: 3, emoji: '⚔️' },
-  { title: 'Cascadia', players: '2–4', copies: 1, available: 1, emoji: '🌲' },
-  { title: 'Wingspan', players: '2–5', copies: 1, available: 0, emoji: '🪶' },
-  { title: 'Azul', players: '2–4', copies: 2, available: 1, emoji: '🟦' },
-]
-
-export function CataloguePage() {
-  return (
-    <section aria-labelledby="page-title">
-      <p className="eyebrow">Club library</p>
-      <h1 id="page-title">Catalogue</h1>
-      <p className="text-muted">Every game the club owns, available for any member to borrow.</p>
-
-      <div className="cluster mock-toolbar">
-        <button type="button" className="button button--primary">+ Add to library</button>
-        <button type="button" className="button button--secondary">Browse all</button>
-      </div>
-
-      <ul className="mock-grid" role="list">
-        {catalogueGames.map((g) => (
-          <li key={g.title} className="card game-card">
-            <div className="game-card__cover" aria-hidden="true">{g.emoji}</div>
-            <div className="card__header">
-              <p className="eyebrow">Club copy</p>
-              <h3 className="game-card__title">{g.title}</h3>
-            </div>
-            <div className="card__body">
-              <p className="text-muted">{g.players} players · {g.copies} cop{g.copies === 1 ? 'y' : 'ies'}</p>
-              <div className="cluster cluster--tight">
-                {g.available > 0 ? (
-                  <span className="badge badge--available">{g.available} available</span>
-                ) : (
-                  <span className="badge badge--highlight">All on loan</span>
-                )}
-                <span className="badge badge--info">{g.players} players</span>
-              </div>
-            </div>
-            <footer className="card__footer">
-              <span className="text-muted">{g.available}/{g.copies} in</span>
-              <button type="button" className="button button--secondary" disabled={g.available === 0}>
-                Borrow
-              </button>
-            </footer>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
+export { CataloguePage } from '../features/catalogue/CataloguePage'
 
 /* ---------- Lending ---------- */
 

@@ -1,4 +1,3 @@
-import { collectionGameImages } from '../collection/gameImages'
 import { useEffect, useState } from 'react'
 import {
   wishlistApi,
@@ -17,6 +16,7 @@ function getPriorityLabel(priority: number): string {
   return priorities[priority] ?? 'Unknown'
 }
 
+// Detailpagina gebruikt de GUID uit de URL om via wishlistApi 1 item op te halen.
 export default function WishlistDetailsPage() {
   // Haal de ID uit de URL.
   // split('/') verdeelt het pad in onderdelen en filter(Boolean) verwijdert lege onderdelen.
@@ -125,8 +125,8 @@ export default function WishlistDetailsPage() {
         <div
           className="wishlist-details-cover"
         >
-          {collectionGameImages[item.gameId] ? (
-            <img src={collectionGameImages[item.gameId]} alt="" />
+          {item.imageUrl ? (
+            <img src={item.imageUrl} alt="" />
           ) : <span>Cover unavailable</span>}
         </div>
 

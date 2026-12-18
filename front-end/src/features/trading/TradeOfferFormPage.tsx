@@ -1,4 +1,3 @@
-import { collectionGameImages } from '../collection/gameImages'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
   wishlistApi,
@@ -45,6 +44,7 @@ export default function TradeOfferFormPage() {
       }
 
       try {
+        // Haal de wens en catalogus parallel op via de backend-API
         const [wishlistItem, games] = await Promise.all([
           wishlistApi.getById(itemId),
           request<CatalogueGame[]>('/api/games'),
@@ -114,6 +114,7 @@ export default function TradeOfferFormPage() {
     setSubmitting(true)
 
     try {
+      // Stuur de twee GUIDs naar TradeOffersController; die bepaalt verzender en beginstatus.
       await tradingApi.create({
         wishlistItemId: item.id,
         requestedGameId: requestedGameId,
@@ -209,8 +210,8 @@ export default function TradeOfferFormPage() {
           <h2>1. Game You Are Offering</h2>
 
           <div className="trade-form-offered">
-            {collectionGameImages[item.gameId] ? (
-            <img src={collectionGameImages[item.gameId]} alt="" />
+            {item.imageUrl ? (
+            <img src={item.imageUrl} alt="" />
           ) : <span>Cover unavailable</span>}
 
             <div>

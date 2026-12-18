@@ -16,11 +16,11 @@ export function CollectionCard({ game, onSelect }: CollectionCardProps) {
     >
       {/* Display the game's cover image. */}
       <div className="collection-game-image-wrapper">
-        <img
+        {game.image ? <img
           src={game.image}
           alt={`${game.title} board game`}
           className="collection-game-image"
-        />
+        /> : <span className="text-muted">No photo available</span>}
       </div>
 
       <div className="collection-game-content">

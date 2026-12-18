@@ -40,25 +40,14 @@ function AppShell({ children, currentPage, user, onLogout }: AppShellProps) {
           <span className="brand__name">GameShelf</span>
         </a>
 
-        <div className="site-header__tools">
-          <label className="search" htmlFor="site-search">
-            <span className="sr-only">Search GameShelf</span>
-            <span aria-hidden="true">⌕</span>
-            <input
-              id="site-search"
-              type="search"
-              placeholder="Search games, members or sessions…"
-            />
-          </label>
-          {user && (
-            <div className="account">
-              <span className="account__name">{user.name}</span>
-              <button type="button" className="button account__logout" onClick={onLogout}>
-                Log out
-              </button>
-            </div>
-          )}
-        </div>
+        {user && (
+          <div className="account">
+            <span className="account__name">{user.name}</span>
+            <button type="button" className="button account__logout" onClick={onLogout}>
+              Log out
+            </button>
+          </div>
+        )}
       </header>
 
       <nav className="primary-navigation" aria-label="Main navigation">

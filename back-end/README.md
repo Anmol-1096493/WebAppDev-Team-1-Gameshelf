@@ -79,6 +79,11 @@ De route `/` geeft voorlopig `404`. In de ontwikkelomgeving vind je de interacti
 
 Gebruik eerst `POST /api/auth/login` in Swagger, bijvoorbeeld met het ontwikkelaccount `jeffrey` en wachtwoord `Admin001`. Kopieer de waarde van `token` uit het antwoord naar **Authorize**; typ alleen de token, zonder `Bearer` ervoor. Daarna kun je de beveiligde sessie-, leden- en spellenroutes uitproberen. Swagger is alleen ingeschakeld in de `Development`-omgeving.
 
+Het inloggen volgt de authenticatielessen: `AuthController` → `IAuthService` → `IMemberRepository`, en `ITokenService` maakt een JWT met ID, gebruikersnaam, rol en vervaldatum (60 minuten). `AddJwtBearer` controleert de handtekening, geldigheid, uitgever en ontvanger van de token. `Member.IsCommittee` bepaalt de rol `committee` of `member`. Registratie voegt standaard een gewoon lid toe. Het endpoint `GET /api/auth/me` haalt de huidige identiteit op.
+
+De lokale ontwikkelomgeving heeft een demosleutel in `appsettings.Development.json`. Voor andere omgevingen moet je `Jwt__Key` als omgevingsvariabele instellen met minimaal 32 bytes. Na de overstap van de oude tokens moet je opnieuw inloggen. De bestaande gebruikers-ID's en collecties blijven behouden. Zie `auth.rest` voor handmatige API-aanvragen.
+
+
 ### Automatisch herstarten tijdens ontwikkelen
 
 ```sh

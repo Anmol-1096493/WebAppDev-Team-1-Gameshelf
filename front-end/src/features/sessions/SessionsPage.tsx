@@ -13,33 +13,42 @@ export function SessionsPage({ member }: { member: Member }) {
 
   return (
     <section className="sessions-page" aria-labelledby="page-title">
-      <p className="eyebrow">Game nights</p>
-      <h1 id="page-title">Sessions</h1>
-      <p className="text-muted">
-        Host a game session or join another member’s table. When all seats are taken,
-        you can join the waiting list.
-      </p>
+      <header className="sessions-heading">
+        <div>
+          <h1 id="page-title">Sessions</h1>
+          <p className="text-muted">Plan a game night or join another table.</p>
+        </div>
+        <button className="button button--primary" type="button"
+          disabled={sessions.loading} onClick={sessions.openCreate}>
+          + New session
+        </button>
+      </header>
 
       {/* Bij een open formulier staat de foutmelding in de pop-up zelf. */}
       {sessions.error && !sessions.openSessionId && !sessions.creating && (
         <p className="alert alert--error" role="alert">{sessions.error}</p>
       )}
 
-      <div className="cluster session-toolbar">
-        <button className="button button--primary" type="button" disabled={sessions.loading} onClick={sessions.openCreate}>
-          + Host a session
-        </button>
+      <div className="session-toolbar">
+        <label className="session-search">
+          <span className="sr-only">Search sessions</span>
+          <input className="form-control" type="search" placeholder="Search sessions…"
+            value={sessions.search} onChange={(event) => sessions.setSearch(event.target.value)} />
+        </label>
         <button className="button button--secondary" type="button"
           disabled={sessions.loading} onClick={sessions.reload}>
           Refresh
         </button>
       </div>
 
-      <label className="form-field session-search">
-        <span className="form-label">Search sessions</span>
-        <input className="form-control" type="search" placeholder="Search by title…"
-          value={sessions.search} onChange={(event) => sessions.setSearch(event.target.value)} />
-      </label>
+      <div className="sessions-list-heading">
+        <h2>Game sessions</h2>
+        {!sessions.loading && (
+          <span className="text-muted" role="status">
+            {sessions.summaries.length} {sessions.summaries.length === 1 ? 'session' : 'sessions'}
+          </span>
+        )}
+      </div>
 
       {/* Toon tijdens ophalen een laadmelding en daarna de lijst met sessiekaarten. */}
       {sessions.loading ? (
@@ -48,6 +57,10 @@ export function SessionsPage({ member }: { member: Member }) {
         sessions.summaries.length === 0 && sessions.search.trim()
           ? <p role="status">No sessions match your search.</p>
           : <SessionList sessions={sessions.summaries} onSelect={sessions.openDetail} />
+      )}
+
+      {!sessions.loading && sessions.summaries.length > 0 && (
+        <p className="session-waitlist-note text-muted">Full sessions have a waiting list.</p>
       )}
 
       {/* Het aanmaakformulier verschijnt alleen als de gebruiker op Host a session klikt. */}

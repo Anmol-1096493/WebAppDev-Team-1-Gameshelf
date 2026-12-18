@@ -1,8 +1,6 @@
-"""Check the supplied demo database without modifying it (standard-library Python)."""
+"""Check the supplied demo database without modifying it (requires bcrypt)."""
 from pathlib import Path
-import base64
-import hashlib
-import hmac
+import bcrypt
 import sqlite3
 import uuid
 
@@ -21,11 +19,9 @@ assert tables == {"Members", "Games", "Sessions", "Signups", "CollectionRecords"
 
 salts = []
 for username, stored in db.execute("SELECT UserName, PasswordHash FROM Members"):
-    iterations, salt, expected = stored.split(".")
-    assert int(iterations) >= 600_000
-    salts.append(salt)
-    actual = hashlib.pbkdf2_hmac("sha256", b"Admin001", base64.b64decode(salt), int(iterations), 32)
-    assert hmac.compare_digest(actual, base64.b64decode(expected)), username
+    assert stored.startswith(("$2a$", "$2b$", "$2y$")), username
+    salts.append(stored[7:29])
+    assert bcrypt.checkpw(b"Admin001", stored.encode()), username
 assert len(set(salts)) == len(salts)
 
 def rejected(sql, parameters=()):

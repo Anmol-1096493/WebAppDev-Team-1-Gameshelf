@@ -1,4 +1,3 @@
-import { collectionGameImages } from '../collection/gameImages'
 import { useEffect, useState } from 'react'
 import { request, type Game } from '../../api.ts'
 import WishlistItemModal, {
@@ -16,6 +15,7 @@ export type WishlistItem = {
   notes: string
   isFulfilled: boolean
   gameId: string
+  imageUrl: string | null
 }
 
 type DisplayWishlistItem = Omit<WishlistItem, 'id'> & {
@@ -40,6 +40,7 @@ function convertWishlistItem(
     notes: item.note,
     isFulfilled: item.isFulfilled,
     gameId: item.gameId,
+    imageUrl: item.imageUrl,
   }
 }
 
@@ -246,6 +247,7 @@ export default function WishlistPage() {
     setSaving(true)
     setSaveError('')
 
+    // Omgekeerde mapping zet de tekst uit de modal terug naar de numerieke API-waarde.
     const priorityValue = {
       High: 0,
       Medium: 1,
@@ -272,6 +274,7 @@ export default function WishlistPage() {
       }
 
       // Haal de bijgewerkte gegevens opnieuw op.
+      // Promise.all haalt beide lijsten tegelijk op zodat de weergave na opslaan actueel is.
       const [mine, community] = await Promise.all([
         wishlistApi.getMine(),
         wishlistApi.getAll(),
@@ -457,8 +460,8 @@ export default function WishlistPage() {
               <div
                 className="wishlist-card-cover"
               >
-                {collectionGameImages[item.gameId] ? (
-                  <img src={collectionGameImages[item.gameId]} alt="" />
+                {item.imageUrl ? (
+                  <img src={item.imageUrl} alt="" />
                 ) : <span>Cover unavailable</span>}
               </div>
 

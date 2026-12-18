@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { apiFetch } from "../api/http";
 
 // Reusable hook to fetch data and manage loading, error, and cleanup states
 // TRaw: format coming from JSON/server
@@ -20,7 +21,7 @@ export function useFetch<TRaw, TData>(
       setError(null);
 
       try {
-        const response = await fetch(url);
+        const response = await apiFetch(url);
         if (!response.ok) {
           throw new Error(`Request failed with status ${response.status}`);
         }

@@ -101,3 +101,12 @@
     text-align: center;
   }
 }
+.wishlist-game-preview {
+  width: min(100%, 10rem);
+  height: 8rem;
+  object-fit: contain;
+  padding: 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-background);
+}

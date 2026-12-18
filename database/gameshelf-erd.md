@@ -30,6 +30,7 @@ erDiagram
         integer PlayCount
         integer Rating "optional"
         text Note
+        text PhotoDataUrl "optional"
     }
     Shelves {
         uuid Id PK

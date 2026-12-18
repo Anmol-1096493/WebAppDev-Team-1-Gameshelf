@@ -2,7 +2,10 @@ using GameShelf.Api.Data;
 using GameShelf.Api.Repositories; 
 using GameShelf.Api.Services;
 using GameShelf.Api.Swagger;
-using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
@@ -49,12 +52,30 @@ builder.Services.AddScoped<ShelfService>();
 // Register the service that handles collection records.
 builder.Services.AddScoped<CollectionService>();
 
-builder.Services.AddSingleton<TokenService>();
+builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
 
-// Bearer-token login for the prototype. Tokens are HMAC-signed and sent by the
-// frontend in the Authorization header.
-builder.Services.AddAuthentication("Bearer")
-    .AddScheme<AuthenticationSchemeOptions, BearerAuthHandler>("Bearer", _ => { });
+// ASP.NET validates JWT signatures, expiration and the intended issuer/audience.
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (!initializeOnly && (jwtKey is null || Encoding.UTF8.GetByteCount(jwtKey) < 32))
+    throw new InvalidOperationException("Configure Jwt:Key with at least 32 bytes.");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey ?? Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)))),
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+    });
 builder.Services.AddAuthorization();
 
 // The React dev server runs on a different port; allow it.

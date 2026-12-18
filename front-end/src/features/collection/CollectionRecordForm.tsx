@@ -1,9 +1,13 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Game } from "../../api";
 import type { CollectionGame } from "../../types/CollectionGame";
-import type { CollectionStatus } from "../../types/CollectionGame";
+import type {
+  CollectionFormInput,
+  CollectionStatus,
+  NewGameInput,
+} from "../../types/CollectionGame";
+import { NewGameFields } from "./NewGameFields";
 import "./CollectionRecordForm.css";
 
 type CollectionRecordFormProps = {
@@ -12,13 +16,7 @@ type CollectionRecordFormProps = {
   loadingGames: boolean;
   gameError: string | null;
   initialRecord?: CollectionGame;
-  onSubmitRecord?: (record: {
-    gameId: string;
-    status: CollectionStatus;
-    playCount: number;
-    rating: number | null;
-    notes: string;
-  }) => void;
+  onSubmitRecord?: (record: CollectionFormInput) => void | Promise<void>;
 };
 
 export function CollectionRecordForm({
@@ -30,11 +28,44 @@ export function CollectionRecordForm({
   onSubmitRecord,
 }: CollectionRecordFormProps) {
   const [selectedGame, setSelectedGame] = useState("");
+  const [addingNewGame, setAddingNewGame] = useState(mode === "add");
+  const [gameSearch, setGameSearch] = useState("");
+  const [newGame, setNewGame] = useState<NewGameInput>({
+    title: "",
+    publisher: "",
+    releaseYear: new Date().getFullYear(),
+    category: "",
+    minPlayers: 2,
+    maxPlayers: 4,
+    playingTimeMinutes: 30,
+    language: "English",
+    edition: "Standard edition",
+  });
   const [status, setStatus] = useState<CollectionStatus>("Not Played");
   const [playCount, setPlayCount] = useState("0");
   const [rating, setRating] = useState("");
   const [notes, setNotes] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [removePhoto, setRemovePhoto] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
 
+  const selectedEdition = games.find((game) => game.id === selectedGame);
+  const cataloguePhoto = addingNewGame ? undefined : selectedEdition?.imageUrl;
+
+  const matchingGames = games.filter((game) =>
+    `${game.title} ${game.publisher} ${game.edition} ${game.language} ${game.releaseYear}`
+      .toLowerCase()
+      .includes(gameSearch.trim().toLowerCase())
+  );
+
+  const currentPhoto = removePhoto
+    ? cataloguePhoto
+    : initialRecord?.image ?? cataloguePhoto;
+
+  const preview = previewUrl ?? currentPhoto;
   const isEditMode = mode === "edit";
 
   // Fill the form with existing collection record data when editing.
@@ -52,17 +83,100 @@ export function CollectionRecordForm({
     }
   }, [initialRecord]);
 
-  // Submit the collection record
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  // Create and clean up the selected photo preview.
+  useEffect(() => {
+    if (!photo) {
+      setPreviewUrl(null);
+      return;
+    }
+
+    const url = URL.createObjectURL(photo);
+    setPreviewUrl(url);
+
+    return () => URL.revokeObjectURL(url);
+  }, [photo]);
+
+  function selectPhoto(file: File | undefined) {
+    setPhotoError(null);
+
+    if (!file) return;
+
+    if (
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size > 2 * 1024 * 1024
+    ) {
+      setPhotoError("Choose a JPG, PNG or WebP photo of at most 2 MB.");
+
+      if (fileInput.current) {
+        fileInput.current.value = "";
+      }
+
+      setPhoto(null);
+      return;
+    }
+
+    setPhoto(file);
+    setRemovePhoto(false);
+  }
+
+  function useCataloguePhoto() {
+    setPhoto(null);
+    setRemovePhoto(Boolean(initialRecord?.hasCustomPhoto));
+    setPhotoError(null);
+
+    if (fileInput.current) {
+      fileInput.current.value = "";
+    }
+  }
+
+  function readPhoto(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () =>
+        reject(new Error("Could not read the selected photo."));
+
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Submit the collection record.
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    onSubmitRecord?.({
-      gameId: selectedGame,
-      status,
-      playCount: Number(playCount) || 0,
-      rating: rating ? Number(rating) : null,
-      notes,
-    });
+    if (
+      submitting ||
+      photoError ||
+      (!addingNewGame && !selectedGame)
+    ) {
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const photoDataUrl = photo ? await readPhoto(photo) : undefined;
+
+      await onSubmitRecord?.({
+        gameId: addingNewGame ? "" : selectedGame,
+        newGame: addingNewGame ? newGame : undefined,
+        status,
+        playCount: Number(playCount) || 0,
+        rating: rating ? Number(rating) : null,
+        notes,
+        photoDataUrl,
+        removePhoto,
+      });
+    } catch (error) {
+      setPhotoError(
+        error instanceof Error
+          ? error.message
+          : "Could not save your photo."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -83,31 +197,145 @@ export function CollectionRecordForm({
         </p>
       </header>
 
+      {isEditMode ? (
+        <div className="collection-record-form-field">
+          <span className="form-label">Game</span>
+          <p className="collection-selected-game">
+            {initialRecord?.title} · {initialRecord?.edition}
+          </p>
+        </div>
+      ) : (
+        <>
+          {addingNewGame ? (
+            <NewGameFields
+              game={newGame}
+              onChange={setNewGame}
+              disabled={submitting}
+            />
+          ) : (
+            <div className="collection-record-form-field">
+              <label htmlFor="collection-game-search">
+                Find a game in the catalogue
+              </label>
+
+              <input
+                id="collection-game-search"
+                type="search"
+                value={gameSearch}
+                disabled={submitting || loadingGames}
+                placeholder="Search by title or edition…"
+                onChange={(event) => {
+                  setGameSearch(event.target.value);
+                  setSelectedGame("");
+                }}
+              />
+
+              {loadingGames && (
+                <p className="text-muted" role="status">
+                  Loading games…
+                </p>
+              )}
+
+              {!loadingGames && matchingGames.length === 0 && (
+                <p className="text-muted">No games found.</p>
+              )}
+
+              <ul className="collection-game-results">
+                {matchingGames.slice(0, 6).map((game) => (
+                  <li key={game.id}>
+                    <button
+                      type="button"
+                      className="collection-game-result"
+                      aria-pressed={selectedGame === game.id}
+                      disabled={submitting}
+                      onClick={() => setSelectedGame(game.id)}
+                    >
+                      <strong>{game.title}</strong>
+                      <span>
+                        {game.edition} · {game.language} · {game.releaseYear}
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
+              {matchingGames.length > 6 && (
+                <p className="form-help">
+                  Search to narrow down more results.
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="collection-existing-game-action">
+            <button
+              type="button"
+              className="button button--secondary collection-new-game-toggle"
+              disabled={submitting}
+              aria-expanded={!addingNewGame}
+              onClick={() => setAddingNewGame((value) => !value)}
+            >
+              {addingNewGame
+                ? "Find an existing game instead"
+                : "Add a new game instead"}
+            </button>
+          </div>
+        </>
+      )}
+
+      {gameError && (
+        <p className="alert alert--error" role="alert">
+          {gameError}
+        </p>
+      )}
+
       <div className="collection-record-form-fields">
         <div className="collection-record-form-field">
-          <label htmlFor="collection-game">
-            Game <span aria-hidden="true">*</span>
-          </label>
+          <label htmlFor="collection-photo">Photo (optional)</label>
 
-          <select
-            id="collection-game"
-            required
-            value={selectedGame}
-            onChange={(event) => setSelectedGame(event.target.value)}
-            disabled={loadingGames || !!gameError || isEditMode}
-          >
-            <option value="" disabled>
-              {loadingGames ? "Loading games..." : "Select a game"}
-            </option>
+          {preview && (
+            <img
+              className="collection-photo-preview"
+              src={preview}
+              alt="Selected game photo"
+            />
+          )}
 
-            {games.map((game) => (
-              <option key={game.id} value={game.id}>
-                {game.title}
-              </option>
-            ))}
-          </select>
+          <input
+            id="collection-photo"
+            ref={fileInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            disabled={submitting || (loadingGames && !addingNewGame)}
+            onChange={(event) =>
+              selectPhoto(event.target.files?.[0])
+            }
+          />
 
-          {gameError && <p className="alert alert--error">{gameError}</p>}
+          <p className="form-help">
+            JPG, PNG or WebP, up to 2 MB. Your photo is used in your collection.
+          </p>
+
+          {(photo ||
+            photoError ||
+            (initialRecord?.hasCustomPhoto && !removePhoto)) && (
+            <button
+              type="button"
+              className="button button--secondary collection-photo-reset"
+              disabled={submitting}
+              onClick={useCataloguePhoto}
+            >
+              {addingNewGame
+                ? "Remove selected photo"
+                : "Use catalogue photo"}
+            </button>
+          )}
+
+          {photoError && (
+            <p className="alert alert--error" role="alert">
+              {photoError}
+            </p>
+          )}
         </div>
 
         <div className="collection-record-form-field collection-record-form-field--small">
@@ -174,9 +402,17 @@ export function CollectionRecordForm({
       <div className="collection-record-form-actions">
         <button
           type="submit"
-          disabled={loadingGames || !!gameError}
+          disabled={
+            submitting ||
+            !!photoError ||
+            (!addingNewGame && (loadingGames || !selectedGame))
+          }
         >
-          {isEditMode ? "Save Changes" : "Add to Collection"}
+          {submitting
+            ? "Saving…"
+            : isEditMode
+              ? "Save Changes"
+              : "Add to Collection"}
         </button>
       </div>
     </form>

@@ -46,6 +46,7 @@ erDiagram
         integer PlayCount
         integer Rating "optional"
         text Note
+        text PhotoDataUrl "optional"
     }
     Shelves {
         uuid Id PK
@@ -154,7 +155,7 @@ In het ERD betekent `PK` primaire sleutel, `FK` vreemde sleutel en `optional` da
 | --- | --- |
 | Members | Naam, unieke gebruikersnaam, commissierol en gehasht wachtwoord. |
 | Games | Eén editie: titel, uitgever, jaar, categorie, taal, editienaam, spelersbereik, speeltijd en optionele afbeelding. Nederlands en Engels zijn aparte records. |
-| CollectionRecords | Eén record per eigenaar en spel: status, aantal gespeelde potjes, optionele rating van 1–10 en notitie. |
+| CollectionRecords | Eén record per eigenaar en spel: status, aantal gespeelde potjes, optionele rating van 1–10, notitie en optionele persoonlijke foto (JPG, PNG of WebP tot 2 MB). |
 | Shelves | Eigenaar, naam, beschrijving en publiek/privé. |
 | ShelfGames | Koppelt een shelf aan een collectierecord; hetzelfde spel kan op meerdere shelves staan. |
 | LendingBoxes | Fysieke box met eigenaar, catalogusspel, staat en beschrijving; geen verplichte relatie met een collectie. |
@@ -200,9 +201,9 @@ De opdracht noemt geen numerieke termijnen. De demo gebruikt **30 dagen** maxima
 
 Gebruikersnamen: `jeffrey`, `anmol`, `sasha`, `priya`, `liam`, `artur`, `sanne`, `mark`, `lisa`, `tom`, `eva`. `jeffrey` is commissielid. Alle demoaccounts gebruiken **Admin001**.
 
-De database bewaart uitsluitend `PasswordHash`: PBKDF2-HMAC-SHA256 met 600.000 iteraties, een eigen willekeurige salt van 16 bytes per account en een hash van 32 bytes. Het formaat is `iterations.saltBase64.hashBase64`. Wachtwoorden en hashes worden niet teruggestuurd door de API. Oudere geldige hashes worden bij login zo nodig vernieuwd.
+De database bewaart uitsluitend `PasswordHash`, gehasht met BCrypt.Net-Next. BCrypt slaat de cost en willekeurige salt op in dezelfde hash. Wachtwoorden en hashes worden niet teruggestuurd door de API.
 
-De upgrade stelt de huidige accounts eenmalig in op `Admin001`. De marker `club-demo-v1` voorkomt dat een latere herstart opnieuw wachtwoorden reset, sessies overschrijft of bewust verwijderde demo-inhoud opnieuw toevoegt. Demo-inhoud wordt alleen bij de eerste volledige initialisatie toegevoegd.
+De marker `bcrypt-passwords-v1` vernieuwt bestaande hashes van demoaccounts wanneer hun wachtwoord nog `Admin001` is. Andere bestaande accounts behouden hun wachtwoord en worden bij een succesvolle login omgezet naar BCrypt, indien het wachtwoord geschikt is. De `club-demo-v1` marker voorkomt dat demo-inhoud bij elke herstart opnieuw wordt aangemaakt.
 
 ## Starten en opnieuw aanmaken
 
@@ -247,7 +248,23 @@ De werkdatabase en back-ups worden door Git genegeerd. Alleen de expliciete demo
 ## Controle
 
 ```sh
+python3 -m pip install bcrypt
 python3 database/verify_database.py
 ```
 
 Bij de implementatie zijn daarnaast een nieuwe database, de upgrade van de oorspronkelijke database, herhaald opstarten, wachtwoordbehoud en de sessie-API met wachtlijst en rechten getest.
+# Realistische spelcatalogus
+
+De demo bevat 12 speluitgaven, met uitgever, taal, editie, spelersaantal, speelduur en een echte foto.
+`GameCatalogueSeeder` voegt deze gegevens eenmalig toe (seedversie `real-games-v1`).
+Bestaande spel-IDs blijven behouden, zodat collecties, sessie-inschrijvingen en uitleenexemplaren blijven werken.
+De seed draait bij het starten van de API; een herstart zet wijzigingen van gebruikers niet terug.
+
+Alleen de database bijwerken, zonder de webserver te starten:
+
+```sh
+dotnet run --project back-end/GameShelf.Api -- --initialize-database
+```
+
+Foto's staan lokaal in `front-end/public/game-images`; de API bewaart het pad in `Games.ImageUrl`.
+De frontend serveert deze bestanden op `/game-images/…`. Zie `SOURCES.md` in die map voor bronnen en beeldrechten.
