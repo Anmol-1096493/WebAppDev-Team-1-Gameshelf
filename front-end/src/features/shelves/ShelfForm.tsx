@@ -7,6 +7,7 @@ import "./ShelfForm.css";
 type ShelfFormProps = {
   mode?: "create" | "edit";
   initialShelf?: Shelf;
+  isSubmitting?: boolean;
   onSubmitShelf?: (shelf: {
     name: string;
     description: string;
@@ -17,6 +18,7 @@ type ShelfFormProps = {
 export function ShelfForm({
   mode = "create",
   initialShelf,
+  isSubmitting = false,
   onSubmitShelf,
 }: ShelfFormProps) {
   const [name, setName] = useState(initialShelf?.name ?? "");
@@ -31,6 +33,7 @@ export function ShelfForm({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isSubmitting) return;
     onSubmitShelf?.({ name, description, visibility });
   }
 
@@ -114,8 +117,12 @@ export function ShelfForm({
       </fieldset>
 
       <div className="shelf-form-actions">
-        <button type="submit">
-          {isEditMode ? "Save Changes" : "Create Shelf"}
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting
+            ? "Saving..."
+            : isEditMode
+              ? "Save Changes"
+              : "Create Shelf"}
         </button>
       </div>
     </form>
