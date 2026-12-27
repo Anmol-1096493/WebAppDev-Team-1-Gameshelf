@@ -21,11 +21,26 @@ public sealed class CollectionService(
     // Get all collection records owned by one member.
     public async Task<IEnumerable<CollectionRecordDto>> ListCollectionAsync(
         Guid ownerId,
-        CancellationToken ct)
+        CancellationToken ct,
+        string? search = null)
     {
-        var records = await _collectionRepository.FindWithRelatedAsync(
-            record => record.OwnerId == ownerId,
-            ct);
+        IEnumerable<CollectionRecord> records;
+
+        if (string.IsNullOrWhiteSpace(search))
+        {
+            records = await _collectionRepository.FindWithRelatedAsync(
+                record => record.OwnerId == ownerId,
+                ct);
+        }
+        else
+        {
+            // Filter by game title in the database, before loading the collection into memory.
+            var searchTerm = search.Trim().ToLowerInvariant();
+            records = await _collectionRepository.FindWithRelatedAsync(
+                record => record.OwnerId == ownerId &&
+                    record.Game.Title.ToLower().Contains(searchTerm),
+                ct);
+        }
 
         return records.Select(record => new CollectionRecordDto(
             record.Id,
