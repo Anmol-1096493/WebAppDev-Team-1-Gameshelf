@@ -185,7 +185,7 @@ public static class DbInitializer
             var ownerName = number <= 15 ? "anmol" : number <= 23 ? "sasha" : "priya";
             var ownerId = MemberId(ownerName);
             var gameNumber = ((number - 8) % 8) + 1;
-            var status = number % 3 switch
+            var status = (number % 3) switch
             {
                 0 => CollectionStatus.Played,
                 1 => CollectionStatus.InProgress,
