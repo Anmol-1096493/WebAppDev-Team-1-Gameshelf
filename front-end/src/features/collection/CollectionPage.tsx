@@ -39,7 +39,7 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Load the signed-in member's collection from the backend
+  // Reload the collection when the search term changes; the API filters by game title.
   useEffect(() => {
     let ignore = false;
 
@@ -48,9 +48,13 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
       setError(null);
 
       try {
-        const records = await request<CollectionRecord[]>("/api/collections");
+        const query = searchTerm.trim();
+        const path = query
+          ? `/api/collections?search=${encodeURIComponent(query)}`
+          : "/api/collections";
+        const records = await request<CollectionRecord[]>(path);
 
-        // Only update state if this request is still the most recent one
+        // Ignore outdated responses when a newer search has already started.
         if (!ignore) {
           const mappedGames: CollectionGame[] = records.map((record) => ({
             id: record.id,
@@ -84,11 +88,11 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
 
     loadCollection();
 
-    // Mark current request as outdated when the component unmounts
+    // Prevent an older search response from overwriting newer results.
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [searchTerm]);
 
   if (loading) {
     return (
@@ -106,12 +110,10 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
     );
   }
 
-  // Filter games locally based on search and status dropdown
-  const filteredGames = games.filter((game) => {
-    const matchesSearch = game.title.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "All" || game.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  // Status remains a presentation filter; title search is handled by the backend.
+  const filteredGames = games.filter(
+    (game) => statusFilter === "All" || game.status === statusFilter
+  );
 
   return (
     <main className="collection-page">
