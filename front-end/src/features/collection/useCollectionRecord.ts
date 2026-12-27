@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { request, type CollectionRecord, type Game } from "../../api";
+import * as collectionsApi from "../../api/collections";
 import type {
   CollectionFormInput,
   CollectionGameDetail,
@@ -15,17 +16,6 @@ function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
       return "In Progress";
     case 2:
       return "Played";
-  }
-}
-
-function mapStatusToNumber(status: CollectionStatus): number {
-  switch (status) {
-    case "Not Played":
-      return 0;
-    case "In Progress":
-      return 1;
-    case "Played":
-      return 2;
   }
 }
 
@@ -73,7 +63,7 @@ export function useCollectionRecord(gameId?: number | string) {
       setError(null);
 
       try {
-        const records = await request<CollectionRecord[]>("/api/collections");
+        const records = await collectionsApi.getAll();
         const record = records.find((item) => item.id === String(gameId));
 
         if (!ignore) {
@@ -132,17 +122,14 @@ export function useCollectionRecord(gameId?: number | string) {
     setError(null);
 
     try {
-      await request<unknown>("/api/collections", {
-        method: "POST",
-        body: JSON.stringify({
-          gameId: record.gameId || undefined,
-          newGame: record.newGame,
-          photoDataUrl: record.photoDataUrl,
-          status: mapStatusToNumber(record.status),
-          playCount: record.playCount,
-          rating: record.rating,
-          note: record.notes,
-        }),
+      await collectionsApi.create({
+        gameId: record.gameId || undefined,
+        newGame: record.newGame,
+        photoDataUrl: record.photoDataUrl,
+        status: record.status,
+        playCount: record.playCount,
+        rating: record.rating,
+        note: record.notes,
       });
 
       return true;
@@ -163,16 +150,13 @@ export function useCollectionRecord(gameId?: number | string) {
     setError(null);
 
     try {
-      const updated = await request<CollectionRecord>(`/api/collections/${game.id}`, {
-        method: "PUT",
-        body: JSON.stringify({
-          status: mapStatusToNumber(record.status),
-          playCount: record.playCount,
-          rating: record.rating,
-          note: record.notes,
-          photoDataUrl: record.photoDataUrl,
-          removePhoto: record.removePhoto,
-        }),
+      const updated = await collectionsApi.update(game.id, {
+        status: record.status,
+        playCount: record.playCount,
+        rating: record.rating,
+        note: record.notes,
+        photoDataUrl: record.photoDataUrl,
+        removePhoto: record.removePhoto,
       });
 
       setGame(toCollectionGameDetail(updated));
@@ -194,9 +178,7 @@ export function useCollectionRecord(gameId?: number | string) {
     setError(null);
 
     try {
-      await request<unknown>(`/api/collections/${game.id}`, {
-        method: "DELETE",
-      });
+      await collectionsApi.remove(game.id);
       return true;
     } catch (err) {
       setError(
