@@ -42,18 +42,7 @@ public sealed class CollectionService(
                 ct);
         }
 
-        return records.Select(record => new CollectionRecordDto(
-            record.Id,
-            record.GameId,
-            record.Game.Title,
-            record.Game.Edition,
-            record.Game.MinPlayers,
-            record.Game.MaxPlayers,
-            record.Game.PlayingTimeMinutes,
-            record.Status,
-            record.PlayCount,
-            record.Rating,
-            record.Note, record.PhotoDataUrl ?? record.Game.ImageUrl, record.PhotoDataUrl is not null));
+        return records.Select(record => ToDto(record, record.Game));
     }
 
     // Add a game to a member's collection.
@@ -127,18 +116,7 @@ public sealed class CollectionService(
         }
 
         // Return the new collection record.
-        return new CollectionRecordDto(
-            record.Id,
-            record.GameId,
-            game.Title,
-            game.Edition,
-            game.MinPlayers,
-            game.MaxPlayers,
-            game.PlayingTimeMinutes,
-            record.Status,
-            record.PlayCount,
-            record.Rating,
-            record.Note, record.PhotoDataUrl ?? game.ImageUrl, record.PhotoDataUrl is not null);
+        return ToDto(record, game);
     }
 
     // Update the details of a game in a member's collection.
@@ -169,22 +147,9 @@ public sealed class CollectionService(
         _collectionRepository.Update(record);
         await _collectionRepository.SaveChangesAsync(ct);
 
-        // Get the game title for the response.
+        // Get the game for the response.
         var game = await _gameRepository.GetByIdAsync(record.GameId, ct);
-        var gameTitle = game?.Title ?? string.Empty;
-
-        return new CollectionRecordDto(
-            record.Id,
-            record.GameId,
-            gameTitle,
-            game?.Edition ?? string.Empty,
-            game?.MinPlayers ?? 0,
-            game?.MaxPlayers ?? 0,
-            game?.PlayingTimeMinutes ?? 0,
-            record.Status,
-            record.PlayCount,
-            record.Rating,
-            record.Note, record.PhotoDataUrl ?? game?.ImageUrl, record.PhotoDataUrl is not null);
+        return ToDto(record, game);
     }
 
     // Remove a game from a member's collection.
@@ -198,6 +163,25 @@ public sealed class CollectionService(
         // Remove the collection record from the database.
         _collectionRepository.Delete(record);
         await _collectionRepository.SaveChangesAsync(ct);
+    }
+
+    // Keep collection response mapping consistent across list, create and update.
+    private static CollectionRecordDto ToDto(CollectionRecord record, Game? game)
+    {
+        return new CollectionRecordDto(
+            record.Id,
+            record.GameId,
+            game?.Title ?? string.Empty,
+            game?.Edition ?? string.Empty,
+            game?.MinPlayers ?? 0,
+            game?.MaxPlayers ?? 0,
+            game?.PlayingTimeMinutes ?? 0,
+            record.Status,
+            record.PlayCount,
+            record.Rating,
+            record.Note,
+            record.PhotoDataUrl ?? game?.ImageUrl,
+            record.PhotoDataUrl is not null);
     }
 
     // Find a collection record and ensure it belongs to the signed-in member.
