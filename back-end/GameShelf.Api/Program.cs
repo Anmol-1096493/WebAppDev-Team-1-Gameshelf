@@ -1,3 +1,4 @@
+using GameShelf.Api;
 using GameShelf.Api.Data;
 using GameShelf.Api.Repositories; 
 using GameShelf.Api.Services;
