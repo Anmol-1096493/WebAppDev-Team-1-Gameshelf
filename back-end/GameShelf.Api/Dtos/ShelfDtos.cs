@@ -16,7 +16,7 @@ public sealed record ShelfDto(
 /// Contains the information needed to create a shelf.
 /// </summary>
 public sealed record CreateShelfDto(
-    [property: Required] string Name,
+    [Required] string Name,
     string Description,
     bool IsPublic);
 
@@ -24,7 +24,7 @@ public sealed record CreateShelfDto(
 /// Contains the information needed to update a shelf.
 /// </summary>
 public sealed record UpdateShelfDto(
-    [property: Required] string Name,
+    [Required] string Name,
     string Description,
     bool IsPublic);
 
