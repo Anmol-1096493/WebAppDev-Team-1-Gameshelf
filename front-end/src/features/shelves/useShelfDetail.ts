@@ -2,9 +2,8 @@ import { useEffect, useState } from "react";
 import type { CollectionRecord } from "../../api";
 import * as collectionsApi from "../../api/collections";
 import * as shelvesApi from "../../api/shelves";
+import type { ShelfGame } from "../../api/shelves";
 import type { Shelf, ShelfVisibility } from "../../types/Shelf";
-
-export type ShelfGame = shelvesApi.ShelfGame;
 
 export function useShelfDetail(shelfId?: string) {
   const [activeShelf, setActiveShelf] = useState<Shelf | null>(null);
