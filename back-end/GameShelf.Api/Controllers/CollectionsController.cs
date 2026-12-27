@@ -16,9 +16,10 @@ public sealed class CollectionsController(CollectionService service)
     // Get the collection of the signed-in member.
     [HttpGet]
     public async Task<ActionResult<IEnumerable<CollectionRecordDto>>> GetMyCollection(
+        [FromQuery] string? search,
         CancellationToken ct)
     {
-        var records = await service.ListCollectionAsync(CurrentMemberId, ct);
+        var records = await service.ListCollectionAsync(CurrentMemberId, ct, search);
         return Ok(records);
     }
 
