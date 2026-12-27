@@ -1,15 +1,10 @@
 import { useEffect, useState } from "react";
-import { request, type CollectionRecord } from "../../api";
+import type { CollectionRecord } from "../../api";
+import * as collectionsApi from "../../api/collections";
+import * as shelvesApi from "../../api/shelves";
 import type { Shelf, ShelfVisibility } from "../../types/Shelf";
 
-export type ShelfGame = {
-  collectionRecordId: string;
-  gameId: string;
-  gameTitle: string;
-  playCount: number;
-  rating: number | null;
-  note: string;
-};
+export type ShelfGame = shelvesApi.ShelfGame;
 
 export function useShelfDetail(shelfId?: string) {
   const [activeShelf, setActiveShelf] = useState<Shelf | null>(null);
@@ -37,9 +32,9 @@ export function useShelfDetail(shelfId?: string) {
 
       try {
         const [shelves, records, games] = await Promise.all([
-          request<Shelf[]>("/api/shelves"),
-          request<CollectionRecord[]>("/api/collections"),
-          request<ShelfGame[]>(`/api/shelves/${shelfId}/games`),
+          shelvesApi.getAll(),
+          collectionsApi.getAll(),
+          shelvesApi.getGames(shelfId),
         ]);
 
         if (ignore) return;
@@ -81,14 +76,7 @@ export function useShelfDetail(shelfId?: string) {
       setSaving(true);
       setError(null);
 
-      const updatedShelf = await request<Shelf>(`/api/shelves/${shelfId}`, {
-        method: "PUT",
-        body: JSON.stringify({
-          name: shelf.name,
-          description: shelf.description,
-          isPublic: shelf.visibility === "Public",
-        }),
-      });
+      const updatedShelf = await shelvesApi.update(shelfId, shelf);
 
       setActiveShelf(updatedShelf);
       return true;
@@ -106,7 +94,7 @@ export function useShelfDetail(shelfId?: string) {
     try {
       setDeleting(true);
       setError(null);
-      await request<void>(`/api/shelves/${shelfId}`, { method: "DELETE" });
+      await shelvesApi.remove(shelfId);
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not delete shelf.");
@@ -121,12 +109,9 @@ export function useShelfDetail(shelfId?: string) {
     try {
       setAddingGame(true);
       setError(null);
-      await request<void>(`/api/shelves/${shelfId}/games`, {
-        method: "POST",
-        body: JSON.stringify({ collectionRecordId }),
-      });
+      await shelvesApi.addGame(shelfId, collectionRecordId);
 
-      const games = await request<ShelfGame[]>(`/api/shelves/${shelfId}/games`);
+      const games = await shelvesApi.getGames(shelfId);
       setShelfGames(games);
       return true;
     } catch (err) {
@@ -143,10 +128,7 @@ export function useShelfDetail(shelfId?: string) {
     try {
       setRemovingGame(true);
       setError(null);
-      await request<void>(
-        `/api/shelves/${shelfId}/games/${collectionRecordId}`,
-        { method: "DELETE" }
-      );
+      await shelvesApi.removeGame(shelfId, collectionRecordId);
 
       setShelfGames((currentGames) =>
         currentGames.filter((game) => game.collectionRecordId !== collectionRecordId)
