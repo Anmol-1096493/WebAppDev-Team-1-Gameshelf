@@ -148,17 +148,7 @@ public sealed class CollectionService(
         UpdateCollectionRecordDto request,
         CancellationToken ct)
     {
-        // Find the collection record.
-        var records = await _collectionRepository.FindAsync(
-            record => record.Id == recordId && record.OwnerId == ownerId,
-            ct);
-
-        var record = records.FirstOrDefault();
-
-        if (record is null)
-        {
-            throw new NotFoundException("Collection record not found.");
-        }
+        var record = await GetRequiredCollectionRecordAsync(ownerId, recordId, ct);
 
         if (request.RemovePhoto && request.PhotoDataUrl is not null)
             throw new ValidationException("Choose a new photo or remove the current photo.");
@@ -203,22 +193,25 @@ public sealed class CollectionService(
         Guid recordId,
         CancellationToken ct)
     {
-        // Find the collection record owned by this member.
-        var records = await _collectionRepository.FindAsync(
-            record => record.Id == recordId && record.OwnerId == ownerId,
-            ct);
-
-        var record = records.FirstOrDefault();
-
-        // Stop if the collection record does not exist.
-        if (record is null)
-        {
-            throw new NotFoundException("Collection record not found.");
-        }
+        var record = await GetRequiredCollectionRecordAsync(ownerId, recordId, ct);
 
         // Remove the collection record from the database.
         _collectionRepository.Delete(record);
         await _collectionRepository.SaveChangesAsync(ct);
+    }
+
+    // Find a collection record and ensure it belongs to the signed-in member.
+    private async Task<CollectionRecord> GetRequiredCollectionRecordAsync(
+        Guid ownerId,
+        Guid recordId,
+        CancellationToken ct)
+    {
+        var records = await _collectionRepository.FindAsync(
+            record => record.Id == recordId && record.OwnerId == ownerId,
+            ct);
+
+        return records.FirstOrDefault()
+            ?? throw new NotFoundException("Collection record not found.");
     }
 
     private static Game BuildGame(CreateGameDto input)
