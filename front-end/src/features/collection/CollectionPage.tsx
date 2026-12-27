@@ -34,12 +34,22 @@ function EmptyCollectionState() {
 // Page component connecting the collection API to the original layout
 export function CollectionPage({ onSelectGame }: CollectionPageProps) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<CollectionStatus | "All">("All");
   const [games, setGames] = useState<CollectionGame[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Reload the collection when the search term changes; the API filters by game title.
+  // Wait until typing pauses before sending a search request to the API.
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm);
+    }, 300);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [searchTerm]);
+
+  // Reload the collection when the debounced search term changes; the API filters by game title.
   useEffect(() => {
     let ignore = false;
 
@@ -48,7 +58,7 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
       setError(null);
 
       try {
-        const query = searchTerm.trim();
+        const query = debouncedSearchTerm.trim();
         const path = query
           ? `/api/collections?search=${encodeURIComponent(query)}`
           : "/api/collections";
@@ -92,7 +102,7 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
     return () => {
       ignore = true;
     };
-  }, [searchTerm]);
+  }, [debouncedSearchTerm]);
 
   if (loading) {
     return (
