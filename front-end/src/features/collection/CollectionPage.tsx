@@ -166,9 +166,6 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
       {loading && games.length === 0 && (
         <p className="text-muted" role="status">Loading collection…</p>
       )}
-      {loading && games.length > 0 && (
-        <p className="text-muted" role="status">Updating results…</p>
-      )}
       {!loading && !error && games.length === 0 && <EmptyCollectionState />}
       {games.length > 0 && (
         <CollectionList games={filteredGames} onSelectGame={onSelectGame} />
