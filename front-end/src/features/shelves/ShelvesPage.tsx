@@ -1,88 +1,28 @@
-import { useEffect, useState } from "react";
-import { request } from "../../api";
+import { useState } from "react";
 import type { Shelf } from "../../types/Shelf";
 import { ShelfList } from "./ShelfList";
 import { ShelfForm } from "./ShelfForm";
-import type { ShelfVisibility } from "../../types/Shelf";
+import { useShelves } from "./useShelves";
 import "./ShelvesPage.css";
 
 type ShelvesPageProps = {
   onSelectShelf?: (id: string) => void;
 };
 
-// Page component loading shelves data and rendering the header and list
+// Page component coordinating the shelves view and its presentation.
 export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
-  const [shelves, setShelves] = useState<Shelf[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { shelves, loading, creating, error, createShelf } = useShelves();
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [creating, setCreating] = useState(false);
 
-  // Load the signed-in member's shelves from the backend
-  useEffect(() => {
-    let ignore = false;
-
-    async function loadShelves() {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const records = await request<Shelf[]>("/api/shelves");
-
-        if (!ignore) {
-          setShelves(records);
-        }
-      } catch (err) {
-        console.error(err);
-        if (!ignore) {
-          setError("Could not load your shelves. Please try again.");
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadShelves();
-
-    // Mark current request as outdated when the component unmounts
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  // Create a new shelf and add it to the displayed list
   async function handleCreateShelf(shelf: {
     name: string;
     description: string;
-    visibility: ShelfVisibility;
+    visibility: "Public" | "Private";
   }) {
-    try {
-      setCreating(true);
-      setError(null);
-
-      const createdShelf = await request<Shelf>("/api/shelves", {
-        method: "POST",
-        body: JSON.stringify({
-          name: shelf.name,
-          description: shelf.description,
-          isPublic: shelf.visibility === "Public",
-        }),
-      });
-
-      setShelves((currentShelves) => [...currentShelves, createdShelf]);
-      setShowCreateForm(false);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not create shelf."
-      );
-    } finally {
-      setCreating(false);
-    }
+    const created = await createShelf(shelf);
+    if (created) setShowCreateForm(false);
   }
 
-  // Show a loading message while the shelves are being retrieved
   if (loading) {
     return (
       <main className="shelves-page">
@@ -91,7 +31,6 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
     );
   }
 
-  // Show an error if the shelves could not be loaded
   if (error && shelves.length === 0) {
     return (
       <main className="shelves-page">
@@ -99,8 +38,6 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
       </main>
     );
   }
-
-  const allShelves = shelves;
 
   return (
     <main className="shelves-page">
@@ -143,6 +80,7 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
       {showCreateForm && (
         <ShelfForm
           mode="create"
+          isSubmitting={creating}
           onSubmitShelf={handleCreateShelf}
         />
       )}
@@ -150,7 +88,7 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
       {creating && <p role="status">Creating shelf...</p>}
 
       {!showCreateForm && (
-        <ShelfList shelves={allShelves} onSelectShelf={onSelectShelf} />
+        <ShelfList shelves={shelves} onSelectShelf={onSelectShelf} />
       )}
     </main>
   );
