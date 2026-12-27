@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { request, type CollectionRecord } from "../../api";
+import type { CollectionRecord } from "../../api";
+import * as collectionsApi from "../../api/collections";
 import type { CollectionGame, CollectionStatus } from "../../types/CollectionGame";
 import { collectionGameImages } from "./gameImages";
 
@@ -40,11 +41,7 @@ export function useCollection() {
       setError(null);
 
       try {
-        const query = debouncedSearch.trim();
-        const path = query
-          ? `/api/collections?search=${encodeURIComponent(query)}`
-          : "/api/collections";
-        const records = await request<CollectionRecord[]>(path);
+        const records = await collectionsApi.getAll(debouncedSearch);
 
         if (!ignore) {
           const mappedGames: CollectionGame[] = records.map((record) => ({
