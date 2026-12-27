@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 
 namespace GameShelf.Api.Dtos;
 
@@ -15,7 +16,7 @@ public sealed record ShelfDto(
 /// Contains the information needed to create a shelf.
 /// </summary>
 public sealed record CreateShelfDto(
-    string Name,
+    [property: Required] string Name,
     string Description,
     bool IsPublic);
 
@@ -23,8 +24,8 @@ public sealed record CreateShelfDto(
 /// Contains the information needed to update a shelf.
 /// </summary>
 public sealed record UpdateShelfDto(
-    string Name, 
-    string Description, 
+    [property: Required] string Name,
+    string Description,
     bool IsPublic);
 
 /// <summary>
