@@ -28,18 +28,18 @@ public sealed record CreateCollectionRecordDto(
     Guid? GameId = null,
     string? PhotoDataUrl = null,
     CreateGameDto? NewGame = null,
-    [property: EnumDataType(typeof(CollectionStatus))] CollectionStatus Status = CollectionStatus.NotPlayed,
-    [property: Range(0, int.MaxValue)] int PlayCount = 0,
-    [property: Range(1, 10)] int? Rating = null,
+    [EnumDataType(typeof(CollectionStatus))] CollectionStatus Status = CollectionStatus.NotPlayed,
+    [Range(0, int.MaxValue)] int PlayCount = 0,
+    [Range(1, 10)] int? Rating = null,
     string? Note = null);
 
 /// <summary>
 /// Contains the information used to update a collection record.
 /// </summary>
 public sealed record UpdateCollectionRecordDto(
-    [property: EnumDataType(typeof(CollectionStatus))] CollectionStatus Status,
-    [property: Range(0, int.MaxValue)] int PlayCount,
-    [property: Range(1, 10)] int? Rating,
+    [EnumDataType(typeof(CollectionStatus))] CollectionStatus Status,
+    [Range(0, int.MaxValue)] int PlayCount,
+    [Range(1, 10)] int? Rating,
     string Note,
     string? PhotoDataUrl = null,
     bool RemovePhoto = false);
