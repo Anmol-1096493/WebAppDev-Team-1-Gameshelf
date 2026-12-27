@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Shelf } from "../../types/Shelf";
 import { ShelfList } from "./ShelfList";
 import { ShelfForm } from "./ShelfForm";
 import { useShelves } from "./useShelves";
