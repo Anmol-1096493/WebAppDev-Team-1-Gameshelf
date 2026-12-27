@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { request } from "../../api";
+import * as shelvesApi from "../../api/shelves";
 import type { Shelf, ShelfVisibility } from "../../types/Shelf";
 
 export function useShelves() {
@@ -16,7 +16,7 @@ export function useShelves() {
       setError(null);
 
       try {
-        const records = await request<Shelf[]>("/api/shelves");
+        const records = await shelvesApi.getAll();
         if (!ignore) setShelves(records);
       } catch (err) {
         console.error(err);
@@ -43,14 +43,7 @@ export function useShelves() {
       setCreating(true);
       setError(null);
 
-      const createdShelf = await request<Shelf>("/api/shelves", {
-        method: "POST",
-        body: JSON.stringify({
-          name: shelf.name,
-          description: shelf.description,
-          isPublic: shelf.visibility === "Public",
-        }),
-      });
+      const createdShelf = await shelvesApi.create(shelf);
 
       setShelves((currentShelves) => [...currentShelves, createdShelf]);
       return true;
