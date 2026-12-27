@@ -97,7 +97,7 @@ export function CollectionDetailPage({
   }
 
   return (
-    <main className="collection-detail-page collection-detail-page--record-detail">
+    <main className="collection-detail-page">
       <a href="/collections" className="collection-detail-back-link">
         Back to My Collection
       </a>
