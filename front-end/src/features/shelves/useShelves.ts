@@ -62,5 +62,5 @@ export function useShelves() {
     }
   }
 
-  return { shelves, loading, creating, error, setError, createShelf };
+  return { shelves, loading, creating, error, createShelf };
 }
