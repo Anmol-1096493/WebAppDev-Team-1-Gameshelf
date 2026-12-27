@@ -221,6 +221,7 @@ export function ShelfDetailPage({
         <ShelfForm
           mode="edit"
           initialShelf={activeShelf}
+          isSubmitting={saving}
           onSubmitShelf={handleUpdateShelf}
         />
       </main>
