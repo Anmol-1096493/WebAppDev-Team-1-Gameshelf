@@ -24,10 +24,6 @@
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.collection-detail-back-link {
-  margin-left: max(0px, calc((100% - 720px) / 2));
-}
-
 .collection-detail-back-link:hover {
   background: var(--color-primary-hover, #5144c4);
   transform: translateY(-2px);
