@@ -163,12 +163,16 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
       </section>
 
       {error && <p className="alert alert--error">{error}</p>}
-      {loading && <p className="text-muted" role="status">Updating collection…</p>}
-      {!loading && !error && (games.length === 0 ? (
-        <EmptyCollectionState />
-      ) : (
+      {loading && games.length === 0 && (
+        <p className="text-muted" role="status">Loading collection…</p>
+      )}
+      {loading && games.length > 0 && (
+        <p className="text-muted" role="status">Updating results…</p>
+      )}
+      {!loading && !error && games.length === 0 && <EmptyCollectionState />}
+      {games.length > 0 && (
         <CollectionList games={filteredGames} onSelectGame={onSelectGame} />
-      ))}
+      )}
     </main>
   );
 }
