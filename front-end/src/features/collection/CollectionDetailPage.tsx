@@ -1,6 +1,5 @@
 import { useState } from "react";
 import type { CollectionFormInput } from "../../types/CollectionGame";
-import { collectionGameImages } from "./gameImages";
 import { CollectionRecordForm } from "./CollectionRecordForm";
 import { useCollectionRecord } from "./useCollectionRecord";
 import "./CollectionDetailPage.css";
@@ -37,7 +36,7 @@ export function CollectionDetailPage({
     if (!game || deleting) return;
 
     const confirmed = window.confirm(
-      `Are you sure you want to remove "${game.title}" from your collection?`
+      "Are you sure you want to remove \"" + game.title + "\" from your collection?"
     );
 
     if (!confirmed) return;
@@ -108,7 +107,7 @@ export function CollectionDetailPage({
           {game.image ? (
             <img
               src={game.image}
-              alt={`${game.title} board game`}
+              alt={game.title + " board game"}
               className="collection-detail-image"
             />
           ) : (
@@ -152,7 +151,7 @@ export function CollectionDetailPage({
 
             <div>
               <dt>Rating</dt>
-              <dd>{game.rating !== null ? `${game.rating}/10` : "Not rated"}</dd>
+              <dd>{game.rating !== null ? game.rating + "/10" : "Not rated"}</dd>
             </div>
           </dl>
 
