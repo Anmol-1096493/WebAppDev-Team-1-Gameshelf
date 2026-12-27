@@ -1,8 +1,7 @@
-
-import { useEffect, useState } from "react";
-import { request, type CollectionRecord } from "../../api";
-import type { Shelf, ShelfVisibility } from "../../types/Shelf";
+import { useState } from "react";
+import type { ShelfVisibility } from "../../types/Shelf";
 import { ShelfForm } from "./ShelfForm";
+import { useShelfDetail } from "./useShelfDetail";
 import { collectionGameImages } from "../collection/gameImages";
 import "./ShelfDetailPage.css";
 
@@ -11,114 +10,42 @@ type ShelfDetailPageProps = {
   onDeleted?: () => void;
 };
 
-// Extra information about a game displayed on a shelf
-type ShelfGame = {
-  collectionRecordId: string;
-  gameId: string;
-  gameTitle: string;
-  playCount: number;
-  rating: number | null;
-  note: string;
-};
-
 export function ShelfDetailPage({
   shelfId,
   onDeleted,
 }: ShelfDetailPageProps) {
-  const [activeShelf, setActiveShelf] = useState<Shelf | null>(null);
-  const [shelfGames, setShelfGames] = useState<ShelfGame[]>([]);
-  const [collectionGames, setCollectionGames] = useState<CollectionRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    activeShelf,
+    shelfGames,
+    collectionGames,
+    loading,
+    error,
+    saving,
+    deleting,
+    addingGame,
+    removingGame,
+    updateShelf,
+    deleteShelf,
+    addGame,
+    removeGame,
+  } = useShelfDetail(shelfId);
 
-  // Control the visibility of the add-games form and edit mode
   const [showAddGames, setShowAddGames] = useState(false);
   const [editing, setEditing] = useState(false);
 
-  // Track ongoing save and delete requests
-  const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-
-  // Load the selected shelf, the user's collection and its games
-  useEffect(() => {
-    if (!shelfId) {
-      setError("No shelf selected.");
-      setLoading(false);
-      return;
-    }
-
-    async function loadShelf() {
-      try {
-        const shelves = await request<Shelf[]>("/api/shelves");
-        const records = await request<CollectionRecord[]>("/api/collections");
-
-        setCollectionGames(records);
-
-        // Find the selected shelf using its ID
-        const selectedShelf = shelves.find((shelf) => shelf.id === shelfId);
-
-        if (!selectedShelf) {
-          setError("Shelf not found.");
-          return;
-        }
-
-        // Load all games currently assigned to this shelf
-        const games = await request<ShelfGame[]>(
-          `/api/shelves/${shelfId}/games`
-        );
-
-        setActiveShelf(selectedShelf);
-        setShelfGames(games);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Could not load shelf."
-        );
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadShelf();
-  }, [shelfId]);
-
-  // Check whether the current shelf is public or private
   const isPublic = activeShelf?.isPublic ?? false;
 
-  // Update the shelf details through the backend
   async function handleUpdateShelf(shelf: {
     name: string;
     description: string;
     visibility: ShelfVisibility;
   }) {
-    if (!shelfId || !activeShelf) return;
-
-    try {
-      setSaving(true);
-      setError(null);
-
-      const updatedShelf = await request<Shelf>(`/api/shelves/${shelfId}`, {
-        method: "PUT",
-        body: JSON.stringify({
-          name: shelf.name,
-          description: shelf.description,
-          isPublic: shelf.visibility === "Public",
-        }),
-      });
-
-      setActiveShelf(updatedShelf);
-      setEditing(false);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not update shelf."
-      );
-    } finally {
-      setSaving(false);
-    }
+    const updated = await updateShelf(shelf);
+    if (updated) setEditing(false);
   }
 
-  // Ask for confirmation before deleting the shelf
   async function handleDeleteShelf() {
-    if (!shelfId || !activeShelf || deleting) return;
+    if (!activeShelf || deleting) return;
 
     const confirmed = window.confirm(
       `Are you sure you want to delete "${activeShelf.name}"?`
@@ -126,71 +53,19 @@ export function ShelfDetailPage({
 
     if (!confirmed) return;
 
-    try {
-      setDeleting(true);
-      setError(null);
-
-      await request<void>(`/api/shelves/${shelfId}`, {
-        method: "DELETE",
-      });
-
-      onDeleted?.();
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not delete shelf."
-      );
-      setDeleting(false);
-    }
+    const deleted = await deleteShelf();
+    if (deleted) onDeleted?.();
   }
 
-  // Remove a game from the current shelf
-  async function handleRemoveGame(collectionRecordId: string) {
-    if (!shelfId) return;
-
-    try {
-      await request<void>(
-        `/api/shelves/${shelfId}/games/${collectionRecordId}`,
-        { method: "DELETE" }
-      );
-
-      // Update the displayed games without reloading the page
-      setShelfGames((currentGames) =>
-        currentGames.filter(
-          (game) => game.collectionRecordId !== collectionRecordId
-        )
-      );
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not remove game."
-      );
-    }
-  }
-
-  // Add a game from the user's collection to the current shelf
   async function handleAddGame(collectionRecordId: string) {
-    if (!shelfId) return;
-
-    try {
-      await request<void>(`/api/shelves/${shelfId}/games`, {
-        method: "POST",
-        body: JSON.stringify({ collectionRecordId }),
-      });
-
-      // Reload the shelf games so the newly added game appears
-      const games = await request<ShelfGame[]>(
-        `/api/shelves/${shelfId}/games`
-      );
-
-      setShelfGames(games);
-      setShowAddGames(false);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not add game."
-      );
-    }
+    const added = await addGame(collectionRecordId);
+    if (added) setShowAddGames(false);
   }
 
-  // Show a loading message while the shelf data is being retrieved
+  async function handleRemoveGame(collectionRecordId: string) {
+    await removeGame(collectionRecordId);
+  }
+
   if (loading) {
     return (
       <main className="shelf-detail-page">
@@ -199,7 +74,6 @@ export function ShelfDetailPage({
     );
   }
 
-  // Show the shelf form when the user chooses to edit the shelf
   if (editing && activeShelf) {
     return (
       <main className="shelf-detail-page">
@@ -221,31 +95,28 @@ export function ShelfDetailPage({
         <ShelfForm
           mode="edit"
           initialShelf={activeShelf}
+          isSubmitting={saving}
           onSubmitShelf={handleUpdateShelf}
         />
       </main>
     );
   }
 
-  // Find collection games that have not yet been added to this shelf
   const availableGames = collectionGames.filter(
     (collectionGame) =>
       !shelfGames.some(
-        (shelfGame) =>
-          shelfGame.collectionRecordId === collectionGame.id
+        (shelfGame) => shelfGame.collectionRecordId === collectionGame.id
       )
   );
 
   return (
     <main className="shelf-detail-page">
-      {/* Link back to the shelves overview */}
       <div className="shelf-back-actions">
         <a href="/shelves" className="shelf-back-button">
           Back to Shelves
         </a>
       </div>
 
-      {/* Shelf title, description and management actions */}
       <header className="shelf-detail-header">
         <div className="shelf-detail-heading">
           <p className="shelf-detail-eyebrow">
@@ -259,7 +130,6 @@ export function ShelfDetailPage({
           </p>
         </div>
 
-        {/* Keep the visibility badge and shelf actions together */}
         <div className="shelf-detail-actions">
           <span
             className={`shelf-visibility-badge ${
@@ -286,7 +156,7 @@ export function ShelfDetailPage({
               type="button"
               className="shelf-add-button"
               onClick={() => setShowAddGames((current) => !current)}
-              disabled={deleting}
+              disabled={deleting || addingGame}
             >
               {showAddGames ? "Cancel" : "Add Game"}
             </button>
@@ -305,7 +175,6 @@ export function ShelfDetailPage({
 
       {error && <p className="alert alert--error">{error}</p>}
 
-      {/* Show games from the collection that can be added to this shelf */}
       {showAddGames && (
         <section className="shelf-add-games" aria-labelledby="add-games-title">
           <h2 id="add-games-title">Add games from your collection</h2>
@@ -325,8 +194,9 @@ export function ShelfDetailPage({
                   <button
                     type="button"
                     onClick={() => handleAddGame(game.id)}
+                    disabled={addingGame}
                   >
-                    Add to Shelf
+                    {addingGame ? "Adding..." : "Add to Shelf"}
                   </button>
                 </article>
               ))}
@@ -335,7 +205,6 @@ export function ShelfDetailPage({
         </section>
       )}
 
-      {/* Display the games currently assigned to this shelf */}
       <section className="shelf-game-list" aria-labelledby="shelf-games-title">
         <div className="shelf-game-list-header">
           <h2 id="shelf-games-title">Games on this shelf</h2>
@@ -349,7 +218,6 @@ export function ShelfDetailPage({
         ) : (
           <div className="shelf-game-items">
             {shelfGames.map((game) => {
-              // Get the same cover image used by the Collection page
               const gameImage = collectionGameImages[game.gameId];
 
               return (
@@ -397,11 +265,10 @@ export function ShelfDetailPage({
                     <button
                       type="button"
                       className="shelf-game-remove-button"
-                      onClick={() =>
-                        handleRemoveGame(game.collectionRecordId)
-                      }
+                      onClick={() => handleRemoveGame(game.collectionRecordId)}
+                      disabled={removingGame}
                     >
-                      Remove
+                      {removingGame ? "Removing..." : "Remove"}
                     </button>
                   </div>
                 </article>

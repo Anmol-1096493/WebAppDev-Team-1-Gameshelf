@@ -259,6 +259,12 @@ export function CollectionRecordForm({
                 ))}
               </ul>
 
+              {!loadingGames && matchingGames.length > 0 && !selectedGame && (
+                <p className="form-help" role="status">
+                  Select a game from the results to continue.
+                </p>
+              )}
+
               {matchingGames.length > 6 && (
                 <p className="form-help">
                   Search to narrow down more results.

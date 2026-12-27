@@ -14,6 +14,7 @@
   align-items: center;
   justify-content: center;
   margin-bottom: 1.5rem;
+  margin-left: max(0px, calc((100% - 720px) / 2));
   padding: 0.8rem 1.25rem;
   border: none;
   border-radius: 10px;
@@ -24,8 +25,8 @@
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.collection-detail-back-link {
-  margin-left: max(0px, calc((100% - 720px) / 2));
+.collection-detail-page:has(.collection-detail-card) .collection-detail-back-link {
+  margin-left: 0;
 }
 
 .collection-detail-back-link:hover {

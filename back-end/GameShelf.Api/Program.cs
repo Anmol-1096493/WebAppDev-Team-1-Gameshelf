@@ -1,3 +1,4 @@
+using GameShelf.Api;
 using GameShelf.Api.Data;
 using GameShelf.Api.Repositories; 
 using GameShelf.Api.Services;
@@ -14,6 +15,8 @@ var initializeOnly = args.Contains("--initialize-database");
 var builder = WebApplication.CreateBuilder(args.Where(arg => arg != "--initialize-database").ToArray());
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -88,6 +91,9 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// Catch exceptions from the entire request pipeline and return safe problem details.
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

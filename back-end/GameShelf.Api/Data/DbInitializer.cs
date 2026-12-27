@@ -25,6 +25,7 @@ public static class DbInitializer
         if (passwordsInitialized)
         {
             await GameCatalogueSeeder.SeedAsync(db);
+            await SeedCollectionsAndShelvesAsync(db);
             await UpgradeDemoPasswordsAsync(db);
             // A restart must not recreate demo records that a member has intentionally removed.
             await transaction.CommitAsync();
@@ -160,8 +161,116 @@ public static class DbInitializer
         await db.Database.ExecuteSqlRawAsync(
             "INSERT INTO \"__GameShelfSeedHistory\" (\"Key\", \"AppliedAt\") VALUES ('club-demo-v1', {0})", now.ToString("O"));
         await GameCatalogueSeeder.SeedAsync(db);
+        await SeedCollectionsAndShelvesAsync(db);
         await UpgradeDemoPasswordsAsync(db);
         await transaction.CommitAsync();
+    }
+
+    /// <summary>Adds a larger, repeatable demo dataset for the Collections and Shelves module.</summary>
+    private static async Task SeedCollectionsAndShelvesAsync(GameShelfDbContext db)
+    {
+        const string version = "collections-shelves-v2";
+        if (await db.Database.SqlQueryRaw<string>(
+            "SELECT \"Key\" AS \"Value\" FROM \"__GameShelfSeedHistory\" WHERE \"Key\" = {0}", version).AnyAsync()) return;
+
+        var members = await db.Members.ToListAsync();
+        Guid MemberId(string userName) => members.Single(m =>
+            m.UserName.Equals(userName, StringComparison.OrdinalIgnoreCase)).Id;
+
+        // Add 23 records across three members. This brings a clean demo database to 30 records.
+        // Each member gets a distinct set of games, respecting the unique owner/game index.
+        var recordsByNumber = new Dictionary<int, CollectionRecord>();
+        for (var number = 8; number <= 30; number++)
+        {
+            var ownerName = number <= 15 ? "anmol" : number <= 23 ? "sasha" : "priya";
+            var ownerId = MemberId(ownerName);
+            var gameNumber = ((number - 8) % 8) + 1;
+            var status = (number % 3) switch
+            {
+                0 => CollectionStatus.Played,
+                1 => CollectionStatus.InProgress,
+                _ => CollectionStatus.NotPlayed
+            };
+            var playCount = status == CollectionStatus.Played ? number % 5 + 1
+                : status == CollectionStatus.InProgress ? 1 : 0;
+            int? rating = status == CollectionStatus.Played ? number % 10 + 1 : null;
+            var id = Id(2, number);
+
+            var record = await db.CollectionRecords.SingleOrDefaultAsync(r => r.Id == id);
+            if (record is not null)
+            {
+                if (record.OwnerId == ownerId && record.GameId == Id(1, gameNumber))
+                    recordsByNumber[number] = record;
+                continue;
+            }
+
+            // Do not collide with a member-created record for the same game.
+            record = await db.CollectionRecords.SingleOrDefaultAsync(r =>
+                r.OwnerId == ownerId && r.GameId == Id(1, gameNumber));
+            if (record is null)
+            {
+                record = Record(number, ownerId, gameNumber, status, playCount, rating,
+                    $"Demo collection entry {number}.");
+                db.CollectionRecords.Add(record);
+            }
+            recordsByNumber[number] = record;
+        }
+        await db.SaveChangesAsync();
+
+        // Add 22 shelves, owned by the same members as the records they contain.
+        var shelvesByNumber = new Dictionary<int, Shelf>();
+        for (var number = 4; number <= 25; number++)
+        {
+            var ownerName = number <= 11 ? "anmol" : number <= 19 ? "sasha" : "priya";
+            var ownerId = MemberId(ownerName);
+            var id = Id(3, number);
+            var shelf = await db.Shelves.SingleOrDefaultAsync(s => s.Id == id);
+            if (shelf is null)
+            {
+                shelf = new Shelf
+                {
+                    Id = id,
+                    OwnerId = ownerId,
+                    Name = $"Demo Shelf {number - 3}",
+                    Description = "Seeded example shelf for testing Collections and Shelves.",
+                    IsPublic = number % 2 == 0
+                };
+                db.Shelves.Add(shelf);
+            }
+            if (shelf.OwnerId == ownerId)
+                shelvesByNumber[number] = shelf;
+        }
+        await db.SaveChangesAsync();
+
+        async Task AddShelfLinkAsync(int shelfNumber, int recordNumber)
+        {
+            if (!shelvesByNumber.TryGetValue(shelfNumber, out var shelf) ||
+                !recordsByNumber.TryGetValue(recordNumber, out var record) ||
+                shelf.OwnerId != record.OwnerId)
+                return;
+
+            var exists = await db.ShelfGames.AnyAsync(link =>
+                link.ShelfId == shelf.Id && link.CollectionRecordId == record.Id);
+            if (!exists)
+            {
+                db.ShelfGames.Add(new ShelfGame
+                {
+                    ShelfId = shelf.Id,
+                    CollectionRecordId = record.Id
+                });
+            }
+        }
+
+        // One link per seeded shelf, plus two extra links to demonstrate multiple games per shelf.
+        for (var shelfNumber = 4; shelfNumber <= 25; shelfNumber++)
+            await AddShelfLinkAsync(shelfNumber, shelfNumber + 4);
+        await AddShelfLinkAsync(4, 9);
+        await AddShelfLinkAsync(12, 17);
+
+        await db.SaveChangesAsync();
+        await db.Database.ExecuteSqlRawAsync(
+            "INSERT INTO \"__GameShelfSeedHistory\" (\"Key\", \"AppliedAt\") VALUES ({0}, {1})",
+            version, DateTimeOffset.UtcNow.ToString("O"));
     }
 
     private static async Task UpgradeDemoPasswordsAsync(GameShelfDbContext db)

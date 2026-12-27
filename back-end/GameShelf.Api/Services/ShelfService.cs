@@ -74,21 +74,8 @@ public sealed class ShelfService(GameShelfDbContext db)
         UpdateShelfDto request,
         CancellationToken ct)
     {
-        // Find the shelf in the database.
-        var shelf = await _db.Shelves
-            .FirstOrDefaultAsync(s => s.Id == shelfId, ct);
-
-        // Check that the shelf exists.
-        if (shelf is null)
-        {
-            throw new NotFoundException("Shelf not found.");
-        }
-
-        // Only the owner can update this shelf.
-        if (shelf.OwnerId != ownerId)
-        {
-            throw new ForbiddenException("You cannot update this shelf.");
-        }
+        var shelf = await GetRequiredOwnedShelfAsync(
+            ownerId, shelfId, "You cannot update this shelf.", ct);
 
         // Check that the shelf has a name.
         if (string.IsNullOrWhiteSpace(request.Name))
@@ -120,21 +107,8 @@ public sealed class ShelfService(GameShelfDbContext db)
         Guid shelfId,
         CancellationToken ct)
     {
-        // Find the shelf in the database.
-        var shelf = await _db.Shelves
-            .FirstOrDefaultAsync(s => s.Id == shelfId, ct);
-
-        // Check that the shelf exists.
-        if (shelf is null)
-        {
-            throw new NotFoundException("Shelf not found.");
-        }
-
-        // Only the owner can delete this shelf.
-        if (shelf.OwnerId != ownerId)
-        {
-            throw new ForbiddenException("You cannot delete this shelf.");
-        }
+        var shelf = await GetRequiredOwnedShelfAsync(
+            ownerId, shelfId, "You cannot delete this shelf.", ct);
 
         // Delete the shelf from the database.
         _db.Shelves.Remove(shelf);
@@ -148,21 +122,8 @@ public sealed class ShelfService(GameShelfDbContext db)
         AddGameToShelfDto request,
         CancellationToken ct)
     {
-        // Find the shelf in the database.
-        var shelf = await _db.Shelves
-            .FirstOrDefaultAsync(s => s.Id == shelfId, ct);
-
-        // Check that the shelf exists.
-        if (shelf is null)
-        {
-            throw new NotFoundException("Shelf not found.");
-        }
-
-        // Only the owner can add games to this shelf.
-        if (shelf.OwnerId != ownerId)
-        {
-            throw new ForbiddenException("You cannot update this shelf.");
-        }
+        var shelf = await GetRequiredOwnedShelfAsync(
+            ownerId, shelfId, "You cannot update this shelf.", ct);
 
         // Find the game in the member's collection.
         var collectionRecord = await _db.CollectionRecords
@@ -209,21 +170,8 @@ public sealed class ShelfService(GameShelfDbContext db)
         Guid collectionRecordId,
         CancellationToken ct)
     {
-        // Find the shelf in the database.
-        var shelf = await _db.Shelves
-            .FirstOrDefaultAsync(s => s.Id == shelfId, ct);
-
-        // Check that the shelf exists.
-        if (shelf is null)
-        {
-            throw new NotFoundException("Shelf not found.");
-        }
-
-        // Only the owner can remove games from this shelf.
-        if (shelf.OwnerId != ownerId)
-        {
-            throw new ForbiddenException("You cannot update this shelf.");
-        }
+        var shelf = await GetRequiredOwnedShelfAsync(
+            ownerId, shelfId, "You cannot update this shelf.", ct);
 
         // Find the game on this shelf.
         var shelfGame = await _db.ShelfGames
@@ -243,21 +191,39 @@ public sealed class ShelfService(GameShelfDbContext db)
         await _db.SaveChangesAsync(ct);
     }
 
+    // Find a shelf or return the existing not-found response.
+    private async Task<GameShelf.Api.Models.Shelf> GetRequiredShelfAsync(
+        Guid shelfId,
+        CancellationToken ct)
+    {
+        return await _db.Shelves.FirstOrDefaultAsync(s => s.Id == shelfId, ct)
+            ?? throw new NotFoundException("Shelf not found.");
+    }
+
+    // Find a shelf and ensure that the signed-in member owns it.
+    private async Task<GameShelf.Api.Models.Shelf> GetRequiredOwnedShelfAsync(
+        Guid ownerId,
+        Guid shelfId,
+        string forbiddenMessage,
+        CancellationToken ct)
+    {
+        var shelf = await GetRequiredShelfAsync(shelfId, ct);
+
+        if (shelf.OwnerId != ownerId)
+        {
+            throw new ForbiddenException(forbiddenMessage);
+        }
+
+        return shelf;
+    }
+
     // Get all games that belong to one shelf.
     public async Task<IEnumerable<ShelfGameDto>> ListShelfGamesAsync(
         Guid ownerId,
         Guid shelfId,
         CancellationToken ct)
     {
-        // Find the shelf in the database.
-        var shelf = await _db.Shelves
-            .FirstOrDefaultAsync(s => s.Id == shelfId, ct);
-
-        // Check that the shelf exists.
-        if (shelf is null)
-        {
-            throw new NotFoundException("Shelf not found.");
-        }
+        var shelf = await GetRequiredShelfAsync(shelfId, ct);
 
         // Only the owner or another member can view a public shelf.
         if (shelf.OwnerId != ownerId && !shelf.IsPublic)

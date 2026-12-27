@@ -1,4 +1,4 @@
-
+using System.ComponentModel.DataAnnotations;
 using GameShelf.Api.Models;
 
 namespace GameShelf.Api.Dtos;
@@ -28,19 +28,18 @@ public sealed record CreateCollectionRecordDto(
     Guid? GameId = null,
     string? PhotoDataUrl = null,
     CreateGameDto? NewGame = null,
-    CollectionStatus Status = CollectionStatus.NotPlayed,
-    int PlayCount = 0,
-    int? Rating = null,
+    [EnumDataType(typeof(CollectionStatus))] CollectionStatus Status = CollectionStatus.NotPlayed,
+    [Range(0, int.MaxValue)] int PlayCount = 0,
+    [Range(1, 10)] int? Rating = null,
     string? Note = null);
-
 
 /// <summary>
 /// Contains the information used to update a collection record.
 /// </summary>
 public sealed record UpdateCollectionRecordDto(
-    CollectionStatus Status,
-    int PlayCount,
-    int? Rating,
+    [EnumDataType(typeof(CollectionStatus))] CollectionStatus Status,
+    [Range(0, int.MaxValue)] int PlayCount,
+    [Range(1, 10)] int? Rating,
     string Note,
     string? PhotoDataUrl = null,
     bool RemovePhoto = false);
