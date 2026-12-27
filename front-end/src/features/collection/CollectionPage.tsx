@@ -104,22 +104,6 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
     };
   }, [debouncedSearchTerm]);
 
-  if (loading) {
-    return (
-      <main className="collection-page">
-        <p className="text-muted">Loading games…</p>
-      </main>
-    );
-  }
-
-  if (error) {
-    return (
-      <main className="collection-page">
-        <p className="alert alert--error">{error}</p>
-      </main>
-    );
-  }
-
   // Status remains a presentation filter; title search is handled by the backend.
   const filteredGames = games.filter(
     (game) => statusFilter === "All" || game.status === statusFilter
@@ -178,11 +162,13 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
         </div>
       </section>
 
-      {games.length === 0 ? (
+      {error && <p className="alert alert--error">{error}</p>}
+      {loading && <p className="text-muted" role="status">Updating collection…</p>}
+      {!loading && !error && (games.length === 0 ? (
         <EmptyCollectionState />
       ) : (
         <CollectionList games={filteredGames} onSelectGame={onSelectGame} />
-      )}
+      ))}
     </main>
   );
 }
