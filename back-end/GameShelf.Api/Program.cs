@@ -92,14 +92,15 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// Catch exceptions from the entire request pipeline and return safe problem details.
+app.UseExceptionHandler();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// Catch exceptions from the entire request pipeline and return safe problem details.
-app.UseExceptionHandler();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
