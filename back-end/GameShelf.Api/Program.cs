@@ -14,6 +14,8 @@ var initializeOnly = args.Contains("--initialize-database");
 var builder = WebApplication.CreateBuilder(args.Where(arg => arg != "--initialize-database").ToArray());
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -95,6 +97,8 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+// Catch exceptions from the entire request pipeline and return safe problem details.
+app.UseExceptionHandler();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
