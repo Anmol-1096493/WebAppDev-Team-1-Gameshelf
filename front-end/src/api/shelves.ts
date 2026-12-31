@@ -1,3 +1,4 @@
+// Dit bestand verstuurt verzoeken voor shelves naar de backend.
 import { request } from "./http";
 import type { Shelf, ShelfVisibility } from "../types/Shelf";
 
