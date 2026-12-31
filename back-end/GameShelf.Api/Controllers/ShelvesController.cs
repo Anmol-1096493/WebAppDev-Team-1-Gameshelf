@@ -1,3 +1,4 @@
+// Dit bestand ontvangt API-verzoeken voor shelves, zoals bekijken, aanmaken, aanpassen en verwijderen.
 using GameShelf.Api.Dtos;
 using GameShelf.Api.Services;
 using Microsoft.AspNetCore.Mvc;
