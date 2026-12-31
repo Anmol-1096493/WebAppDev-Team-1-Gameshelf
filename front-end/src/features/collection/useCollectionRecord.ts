@@ -9,6 +9,7 @@ import type {
 } from "../../types/CollectionGame";
 import { collectionGameImages } from "./gameImages";
 
+// Zet de statuswaarde uit de backend om naar de tekst die de frontend gebruikt.
 function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
   switch (status) {
     case 0:
@@ -20,6 +21,7 @@ function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
   }
 }
 
+// Zet de API-gegevens om naar het formaat dat de detailpagina en het formulier gebruiken.
 function toCollectionGameDetail(record: CollectionRecord): CollectionGameDetail {
   return {
     id: record.id,
@@ -55,6 +57,7 @@ export function useCollectionRecord(gameId?: number | string) {
   useEffect(() => {
     let ignore = false;
 
+    // Haal het gekozen collectie-item op voor de detailpagina.
     async function loadRecord() {
       if (gameId === undefined) {
         setLoadingRecord(false);
@@ -95,6 +98,7 @@ export function useCollectionRecord(gameId?: number | string) {
   useEffect(() => {
     let ignore = false;
 
+    // Haal de beschikbare catalogusgames op voor het formulier.
     async function loadGames() {
       setLoadingGames(true);
 
