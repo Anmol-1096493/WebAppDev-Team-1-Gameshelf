@@ -22,7 +22,7 @@ export function CollectionPage({ onSelectGame }: CollectionPageProps) {
   const { games, loading, error, search, setSearch } = useCollection();
   const [statusFilter, setStatusFilter] = useState<CollectionStatus | "All">("All");
 
-  // Status remains a presentation filter; title search is handled by the backend.
+  // Het statusfilter werkt op de opgehaalde lijst. Zoeken op titel gebeurt in de backend.
   const filteredGames = games.filter(
     (game) => statusFilter === "All" || game.status === statusFilter
   );
