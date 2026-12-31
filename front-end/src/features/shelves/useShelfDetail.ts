@@ -22,6 +22,7 @@ export function useShelfDetail(shelfId?: string) {
   useEffect(() => {
     let ignore = false;
 
+    // Haal de gekozen shelf, de games erop en je eigen collectie op.
     async function loadShelf() {
       if (!shelfId) {
         setError("No shelf selected.");
