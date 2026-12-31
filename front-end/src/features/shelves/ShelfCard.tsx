@@ -1,3 +1,4 @@
+// Dit onderdeel toont één shelf met de naam, zichtbaarheid en het aantal games.
 import type { Shelf } from "../../types/Shelf";
 
 type ShelfCardProps = {
