@@ -1,3 +1,4 @@
+// Deze pagina toont het formulier waarmee je een game aan je collectie toevoegt.
 import type { CollectionFormInput } from "../../types/CollectionGame";
 import { CollectionRecordForm } from "./CollectionRecordForm";
 import { useCollectionRecord } from "./useCollectionRecord";
