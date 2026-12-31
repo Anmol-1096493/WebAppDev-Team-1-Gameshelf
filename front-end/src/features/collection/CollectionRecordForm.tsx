@@ -20,6 +20,7 @@ type CollectionRecordFormProps = {
   onSubmitRecord?: (record: CollectionFormInput) => void | Promise<void>;
 };
 
+// Beheer de invoervelden en validatie voor het toevoegen of aanpassen van een collectie-item.
 export function CollectionRecordForm({
   mode = "add",
   games,
