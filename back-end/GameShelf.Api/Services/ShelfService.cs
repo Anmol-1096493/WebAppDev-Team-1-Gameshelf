@@ -1,3 +1,4 @@
+// Dit bestand bevat de regels voor shelves, zoals eigenaarschap controleren en games toevoegen of verwijderen.
 using GameShelf.Api.Data;
 using GameShelf.Api.Dtos;
 using Microsoft.EntityFrameworkCore;
