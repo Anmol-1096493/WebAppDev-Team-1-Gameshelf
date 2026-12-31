@@ -28,11 +28,13 @@ export function CollectionDetailPage({
   } = useCollectionRecord(gameId);
   const [editing, setEditing] = useState(false);
 
+  // Sla de wijzigingen op en sluit het formulier als dat gelukt is.
   async function handleUpdateRecord(record: CollectionFormInput) {
     const updated = await updateRecord(record);
     if (updated) setEditing(false);
   }
 
+  // Vraag eerst om bevestiging en verwijder daarna het collectie-item.
   async function handleDeleteRecord() {
     if (!game || deleting) return;
 
