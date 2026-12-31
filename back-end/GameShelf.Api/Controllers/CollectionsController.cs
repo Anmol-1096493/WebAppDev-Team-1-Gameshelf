@@ -1,3 +1,4 @@
+// Dit bestand ontvangt API-verzoeken voor de persoonlijke spellencollectie. De controller geeft het werk door aan CollectionService.
 using GameShelf.Api.Dtos;
 using GameShelf.Api.Services;
 using Microsoft.AspNetCore.Mvc;
