@@ -3,12 +3,14 @@ import { useEffect, useState } from "react";
 import * as shelvesApi from "../../api/shelves";
 import type { Shelf, ShelfVisibility } from "../../types/Shelf";
 
+// Deze hook haalt alle zichtbare shelves op en houdt de status van aanmaken bij.
 export function useShelves() {
   const [shelves, setShelves] = useState<Shelf[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Haal de shelves één keer op wanneer de overzichtspagina wordt geopend.
   useEffect(() => {
     let ignore = false;
 
@@ -33,6 +35,7 @@ export function useShelves() {
     };
   }, []);
 
+  // Maak een nieuwe shelf aan en voeg het resultaat toe aan de lijst op de pagina.
   async function createShelf(shelf: {
     name: string;
     description: string;
