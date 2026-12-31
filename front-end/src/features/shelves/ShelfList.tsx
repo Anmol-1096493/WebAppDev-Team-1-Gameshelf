@@ -8,7 +8,7 @@ type ShelfListProps = {
   emptyMessage?: string;
 };
 
-// List container mapping shelf items to individual cards
+// Zet iedere shelf om in een kaart en toont een bericht als de lijst leeg is.
 export function ShelfList({
   shelves,
   onSelectShelf,
