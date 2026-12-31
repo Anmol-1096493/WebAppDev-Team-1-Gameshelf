@@ -1,3 +1,4 @@
+// Dit is de overzichtspagina met aparte tabs voor je eigen shelves en openbare shelves van andere leden.
 import { useState } from "react";
 import { ShelfList } from "./ShelfList";
 import { ShelfForm } from "./ShelfForm";
