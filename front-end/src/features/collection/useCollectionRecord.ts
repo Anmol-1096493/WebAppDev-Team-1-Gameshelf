@@ -1,3 +1,4 @@
+// Deze hook haalt de gegevens van één collectie-item op en regelt toevoegen, aanpassen en verwijderen.
 import { useEffect, useState } from "react";
 import { request, type CollectionRecord, type Game } from "../../api";
 import * as collectionsApi from "../../api/collections";
