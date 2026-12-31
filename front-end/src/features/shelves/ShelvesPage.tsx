@@ -24,6 +24,7 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
       : shelf.isPublic && !shelf.isOwner
   );
 
+  // Maak een shelf aan en sluit het formulier als opslaan gelukt is.
   async function handleCreateShelf(shelf: {
     name: string;
     description: string;
