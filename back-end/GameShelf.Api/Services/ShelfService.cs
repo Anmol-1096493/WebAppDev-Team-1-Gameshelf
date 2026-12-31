@@ -240,9 +240,9 @@ public sealed class ShelfService(GameShelfDbContext db)
                 game.CollectionRecordId,
                 game.CollectionRecord.GameId,
                 game.CollectionRecord.Game.Title,
-                game.CollectionRecord.PlayCount,
-                game.CollectionRecord.Rating,
-                game.CollectionRecord.Note))
+                shelf.OwnerId == ownerId ? game.CollectionRecord.PlayCount : 0,
+                shelf.OwnerId == ownerId ? game.CollectionRecord.Rating : null,
+                shelf.OwnerId == ownerId ? game.CollectionRecord.Note : string.Empty))
             .ToListAsync(ct);
 
         return games;
