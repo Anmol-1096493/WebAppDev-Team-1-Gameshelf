@@ -1,3 +1,4 @@
+// Dit bestand verstuurt verzoeken voor de spellencollectie naar de backend.
 import { request } from "./http";
 import type { CollectionRecord } from "../api";
 import type {
