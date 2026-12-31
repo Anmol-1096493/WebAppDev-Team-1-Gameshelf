@@ -10,7 +10,8 @@ public sealed record ShelfDto(
     string Name,
     string Description,
     bool IsPublic,
-    int GameCount);
+    int GameCount,
+    bool IsOwner);
 
 /// <summary>
 /// Contains the information needed to create a shelf.
