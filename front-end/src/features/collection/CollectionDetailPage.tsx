@@ -1,3 +1,4 @@
+// Deze pagina toont één game uit je collectie en laat je de gegevens aanpassen of verwijderen.
 import { useState } from "react";
 import type { CollectionFormInput } from "../../types/CollectionGame";
 import { CollectionRecordForm } from "./CollectionRecordForm";
