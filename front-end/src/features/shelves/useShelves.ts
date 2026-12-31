@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import * as shelvesApi from "../../api/shelves";
 import type { Shelf, ShelfVisibility } from "../../types/Shelf";
 
+// Beheer de lijst met shelves en de status voor het aanmaken ervan.
 export function useShelves() {
   const [shelves, setShelves] = useState<Shelf[]>([]);
   const [loading, setLoading] = useState(true);
@@ -13,6 +14,7 @@ export function useShelves() {
   useEffect(() => {
     let ignore = false;
 
+    // Haal de shelves van de backend op en verwerk eventuele foutmeldingen.
     async function loadShelves() {
       setLoading(true);
       setError(null);
