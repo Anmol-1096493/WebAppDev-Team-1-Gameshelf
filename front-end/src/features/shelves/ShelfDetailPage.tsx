@@ -11,6 +11,7 @@ type ShelfDetailPageProps = {
   onDeleted?: () => void;
 };
 
+// Combineer de shelfgegevens, de games en de beheerknoppen op één pagina.
 export function ShelfDetailPage({
   shelfId,
   onDeleted,
