@@ -1,3 +1,4 @@
+// Dit DTO bevat de gegevens voor een nieuwe game die een lid zelf aan de catalogus toevoegt.
 using System.ComponentModel.DataAnnotations;
 
 namespace GameShelf.Api.Dtos;
