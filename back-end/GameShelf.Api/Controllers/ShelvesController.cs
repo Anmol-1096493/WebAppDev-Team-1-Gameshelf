@@ -15,7 +15,7 @@ public sealed class ShelvesController(ShelfService service) : AuthenticatedContr
 {
     private readonly ShelfService _service = service;
 
-    /// <summary>Gets all shelves owned by the signed-in member.</summary>
+    /// <summary>Haalt de eigen shelves en openbare shelves van andere leden op.</summary>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ShelfDto>>> GetAll(CancellationToken ct)
     {
@@ -23,7 +23,7 @@ public sealed class ShelvesController(ShelfService service) : AuthenticatedContr
         return Ok(shelves);
     }
 
-    /// <summary>Creates a new shelf for the signed-in member.</summary>
+    /// <summary>Maakt een nieuwe shelf voor het ingelogde lid.</summary>
     [HttpPost]
     public async Task<ActionResult<ShelfDto>> Create(CreateShelfDto request, CancellationToken ct)
     {
@@ -31,7 +31,7 @@ public sealed class ShelvesController(ShelfService service) : AuthenticatedContr
         return CreatedAtAction(nameof(GetAll), new { id = shelf.Id }, shelf);
     }
 
-    /// <summary>Updates a shelf owned by the signed-in member.</summary>
+    /// <summary>Past een shelf aan die van het ingelogde lid is.</summary>
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<ShelfDto>> Update(Guid id, UpdateShelfDto request, CancellationToken ct)
     {
@@ -39,7 +39,7 @@ public sealed class ShelvesController(ShelfService service) : AuthenticatedContr
         return Ok(shelf);
     }
 
-    /// <summary>Deletes a shelf owned by the signed-in member.</summary>
+    /// <summary>Verwijdert een shelf die van het ingelogde lid is.</summary>
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
@@ -47,7 +47,7 @@ public sealed class ShelvesController(ShelfService service) : AuthenticatedContr
         return NoContent();
     }
 
-    /// <summary>Adds a game from the member's collection to a shelf.</summary>
+    /// <summary>Zet een game uit de eigen collectie op een shelf.</summary>
     [HttpPost("{id:guid}/games")]
     public async Task<IActionResult> AddGame(Guid id, AddGameToShelfDto request, CancellationToken ct)
     {
@@ -55,7 +55,7 @@ public sealed class ShelvesController(ShelfService service) : AuthenticatedContr
         return NoContent();
     }
 
-    /// <summary>Removes a game from a shelf owned by the signed-in member.</summary>
+    /// <summary>Haalt een game van een eigen shelf af.</summary>
     [HttpDelete("{id:guid}/games/{collectionRecordId:guid}")]
     public async Task<IActionResult> RemoveGame(Guid id, Guid collectionRecordId, CancellationToken ct)
     {
@@ -63,7 +63,7 @@ public sealed class ShelvesController(ShelfService service) : AuthenticatedContr
         return NoContent();
     }
 
-    /// <summary>Gets all games on a shelf owned by the signed-in member.</summary>
+    /// <summary>Haalt de games op een shelf op. Een openbare shelf mag ook door anderen bekeken worden.</summary>
     [HttpGet("{id:guid}/games")]
     public async Task<ActionResult<IEnumerable<ShelfGameDto>>> GetGames(Guid id, CancellationToken ct)
     {
