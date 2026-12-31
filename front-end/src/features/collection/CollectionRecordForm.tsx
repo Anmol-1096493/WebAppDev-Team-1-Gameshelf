@@ -69,7 +69,7 @@ export function CollectionRecordForm({
   const preview = previewUrl ?? currentPhoto;
   const isEditMode = mode === "edit";
 
-  // Fill the form with existing collection record data when editing.
+  // Vul het formulier met de bestaande gegevens wanneer een collectie-item wordt aangepast.
   useEffect(() => {
     if (initialRecord) {
       setSelectedGame(initialRecord.gameId);
@@ -84,7 +84,7 @@ export function CollectionRecordForm({
     }
   }, [initialRecord]);
 
-  // Create and clean up the selected photo preview.
+  // Maak een tijdelijke voorbeeldweergave van de gekozen foto en ruim die daarna weer op.
   useEffect(() => {
     if (!photo) {
       setPreviewUrl(null);
@@ -97,7 +97,7 @@ export function CollectionRecordForm({
     return () => URL.revokeObjectURL(url);
   }, [photo]);
 
-  function selectPhoto(file: File | undefined) {
+  // Controleer het bestandstype en de grootte van de gekozen foto.
     setPhotoError(null);
 
     if (!file) return;
@@ -120,7 +120,7 @@ export function CollectionRecordForm({
     setRemovePhoto(false);
   }
 
-  function useCataloguePhoto() {
+  // Gebruik weer de standaardafbeelding uit de catalogus.
     setPhoto(null);
     setRemovePhoto(Boolean(initialRecord?.hasCustomPhoto));
     setPhotoError(null);
@@ -130,7 +130,7 @@ export function CollectionRecordForm({
     }
   }
 
-  function readPhoto(file: File): Promise<string> {
+  // Lees de foto zodat deze als gegevens naar de backend gestuurd kan worden.
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
 
@@ -142,7 +142,7 @@ export function CollectionRecordForm({
     });
   }
 
-  // Submit the collection record.
+  // Controleer de invoer en stuur de nieuwe of aangepaste gegevens door.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
