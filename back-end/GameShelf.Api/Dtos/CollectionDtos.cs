@@ -5,7 +5,7 @@ using GameShelf.Api.Models;
 namespace GameShelf.Api.Dtos;
 
 /// <summary>
-/// Shows one game from a member's collection.
+/// Beschrijft één game uit de collectie van een lid.
 /// </summary>
 public sealed record CollectionRecordDto(
     Guid Id,
@@ -23,7 +23,7 @@ public sealed record CollectionRecordDto(
     bool HasCustomPhoto = false);
 
 /// <summary>
-/// Contains the information needed to add a game to a collection.
+/// Bevat de gegevens die nodig zijn om een game aan een collectie toe te voegen.
 /// </summary>
 public sealed record CreateCollectionRecordDto(
     Guid? GameId = null,
@@ -35,7 +35,7 @@ public sealed record CreateCollectionRecordDto(
     string? Note = null);
 
 /// <summary>
-/// Contains the information used to update a collection record.
+/// Bevat de gegevens om een bestaand collectie-item aan te passen.
 /// </summary>
 public sealed record UpdateCollectionRecordDto(
     [EnumDataType(typeof(CollectionStatus))] CollectionStatus Status,
