@@ -1,4 +1,5 @@
 
+// Dit onderdeel toont één game uit je collectie als kaart.
 import type { CollectionGame } from "../../types/CollectionGame";
 
 type CollectionCardProps = {
@@ -6,7 +7,7 @@ type CollectionCardProps = {
   onSelect?: (id: string) => void;
 };
 
-// Single game card keeping original classes and layout
+// De kaart toont de belangrijkste gegevens van één game.
 export function CollectionCard({ game, onSelect }: CollectionCardProps) {
   return (
     <article
