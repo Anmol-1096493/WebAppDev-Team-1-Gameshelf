@@ -12,6 +12,7 @@ public sealed record ShelfDto(
     string Description,
     bool IsPublic,
     int GameCount,
+    // Geeft aan of de ingelogde gebruiker deze shelf zelf heeft gemaakt.
     bool IsOwner);
 
 /// <summary>
