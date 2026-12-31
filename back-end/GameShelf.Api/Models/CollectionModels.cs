@@ -3,7 +3,7 @@ namespace GameShelf.Api.Models;
 using GameShelf.Api.Repositories;
 public enum CollectionStatus { NotPlayed = 0, InProgress = 1, Played = 2 }
 
-/// <summary>One owned catalogue edition, with the owner's play history and opinion.</summary>
+/// <summary>Een game uit de catalogus die een lid in de eigen collectie heeft gezet.</summary>
 public sealed class CollectionRecord : IEntity
 {
     public Guid Id { get; set; }
@@ -18,7 +18,7 @@ public sealed class CollectionRecord : IEntity
     public Game Game { get; set; } = null!;
 }
 
-/// <summary>A public or private group of collection records owned by one member.</summary>
+/// <summary>Een openbare of privé-groep met games uit de collectie van één lid.</summary>
 public sealed class Shelf : IEntity
 {
     public Guid Id { get; set; }
@@ -30,7 +30,7 @@ public sealed class Shelf : IEntity
     public List<ShelfGame> Games { get; set; } = [];
 }
 
-/// <summary>The many-to-many link between shelves and owned games.</summary>
+/// <summary>De koppeling tussen een shelf en een game uit de collectie.</summary>
 public sealed class ShelfGame
 {
     public Guid ShelfId { get; set; }
