@@ -7,6 +7,7 @@ type NewGameFieldsProps = {
   disabled: boolean;
 };
 
+// Toon de invoervelden en geef wijzigingen door aan het hoofdformulier.
 export function NewGameFields({ game, onChange, disabled }: NewGameFieldsProps) {
   return (
     <fieldset className="collection-new-game" disabled={disabled}>
