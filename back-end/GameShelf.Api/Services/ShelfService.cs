@@ -1,4 +1,3 @@
-
 using GameShelf.Api.Data;
 using GameShelf.Api.Dtos;
 using Microsoft.EntityFrameworkCore;
@@ -26,7 +25,8 @@ public sealed class ShelfService(GameShelfDbContext db)
                 shelf.Name,
                 shelf.Description,
                 shelf.IsPublic,
-                shelf.Games.Count))
+                shelf.Games.Count,
+                shelf.OwnerId == ownerId))
             .ToListAsync(ct);
 
         return shelves;
@@ -64,7 +64,8 @@ public sealed class ShelfService(GameShelfDbContext db)
             shelf.Name,
             shelf.Description,
             shelf.IsPublic,
-            0);
+            0,
+            true);
     }
 
     // Update an existing shelf owned by one member.
@@ -98,7 +99,8 @@ public sealed class ShelfService(GameShelfDbContext db)
             shelf.Description,
             shelf.IsPublic,
             await _db.ShelfGames.CountAsync(
-                game => game.ShelfId == shelf.Id, ct));
+                game => game.ShelfId == shelf.Id, ct),
+            true);
     }
 
     // Delete an existing shelf owned by one member.
