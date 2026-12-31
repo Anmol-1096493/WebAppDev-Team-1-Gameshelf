@@ -1,3 +1,4 @@
+// Dit formulier wordt gebruikt om een game aan je collectie toe te voegen of bestaande gegevens aan te passen.
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import type { Game } from "../../api";
