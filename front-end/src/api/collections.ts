@@ -34,6 +34,7 @@ const statusToNumber: Record<CollectionStatus, number> = {
 };
 
 // Convert frontend form data to the backend DTO shape.
+// Zet formuliergegevens om naar het formaat dat de backend verwacht.
 function toRequestBody(data: CollectionWriteData) {
   return {
     ...("gameId" in data
@@ -50,6 +51,7 @@ function toRequestBody(data: CollectionWriteData) {
   };
 }
 
+// Haal de collectie van het ingelogde lid op. Een zoekterm is optioneel.
 export async function getAll(search?: string): Promise<CollectionRecord[]> {
   const query = search?.trim();
   const path = query
@@ -59,6 +61,7 @@ export async function getAll(search?: string): Promise<CollectionRecord[]> {
   return request<CollectionRecord[]>(path);
 }
 
+// Stuur een nieuw collectie-item naar de backend.
 export async function create(data: CreateCollectionData): Promise<CollectionRecord> {
   return request<CollectionRecord>("/api/collections", {
     method: "POST",
@@ -66,6 +69,7 @@ export async function create(data: CreateCollectionData): Promise<CollectionReco
   });
 }
 
+// Stuur aangepaste gegevens van een collectie-item naar de backend.
 export async function update(
   id: string,
   data: UpdateCollectionData,
@@ -76,6 +80,7 @@ export async function update(
   });
 }
 
+// Verwijder een collectie-item via de backend.
 export async function remove(id: string): Promise<void> {
   return request<void>(`/api/collections/${id}`, {
     method: "DELETE",
