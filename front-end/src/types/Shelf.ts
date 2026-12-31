@@ -1,3 +1,4 @@
+// Hier staat welke gegevens een shelf heeft, inclusief of die openbaar is en van jou is.
 // Structure for a shelf card and overview
 export type Shelf = {
   id: string;
