@@ -1,3 +1,4 @@
+// In dit bestand staan de gegevens die de API gebruikt om collectiegegevens te ontvangen en terug te sturen.
 using System.ComponentModel.DataAnnotations;
 using GameShelf.Api.Models;
 
