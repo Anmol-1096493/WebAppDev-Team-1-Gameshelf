@@ -1,3 +1,4 @@
+// In dit bestand staan de database-modellen voor een persoonlijke collectie, een shelf en de koppeling ertussen.
 namespace GameShelf.Api.Models;
 using GameShelf.Api.Repositories;
 public enum CollectionStatus { NotPlayed = 0, InProgress = 1, Played = 2 }
