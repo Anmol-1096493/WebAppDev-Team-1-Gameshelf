@@ -94,7 +94,7 @@ public sealed class GameShelfDbContext(DbContextOptions<GameShelfDbContext> opti
         {
             e.HasKey(s => new { s.ShelfId, s.CollectionRecordId });
             e.HasOne(s => s.Shelf).WithMany(s => s.Games).HasForeignKey(s => s.ShelfId).OnDelete(DeleteBehavior.Cascade);
-            // Removing a collection record also removes its links from every shelf.
+            // Als een collectie-item wordt verwijderd, verdwijnen ook de koppelingen met shelves.
             e.HasOne(s => s.CollectionRecord).WithMany().HasForeignKey(s => s.CollectionRecordId).OnDelete(DeleteBehavior.Cascade);
         });
 
