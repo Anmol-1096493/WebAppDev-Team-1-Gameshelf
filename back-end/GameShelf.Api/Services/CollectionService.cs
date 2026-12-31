@@ -1,3 +1,4 @@
+// Dit bestand bevat de regels voor de spellencollectie, zoals toevoegen, aanpassen, zoeken en verwijderen.
 
 using GameShelf.Api.Models;
 using GameShelf.Api.Repositories;
@@ -18,7 +19,8 @@ public sealed class CollectionService(
     private readonly IRepository<CollectionRecord> _collectionRepository = collectionRepository;
     private readonly IRepository<Game> _gameRepository = gameRepository;
 
-    // Get all collection records owned by one member.
+    // Haal alleen de collectie-items op die bij dit lid horen.
+    // Haal alleen de collectie-items van dit lid op en zoek eventueel op gametitel.
     public async Task<IEnumerable<CollectionRecordDto>> ListCollectionAsync(
         Guid ownerId,
         CancellationToken ct,
@@ -45,7 +47,8 @@ public sealed class CollectionService(
         return records.Select(record => ToDto(record, record.Game));
     }
 
-    // Add a game to a member's collection.
+    // Voeg een bestaande game of een nieuwe game toe aan de collectie.
+    // Voeg een game toe en controleer of deze nog niet in de collectie staat.
     public async Task<CollectionRecordDto> AddToCollectionAsync(
         Guid ownerId,
         CreateCollectionRecordDto request,
@@ -119,7 +122,7 @@ public sealed class CollectionService(
         return ToDto(record, game);
     }
 
-    // Update the details of a game in a member's collection.
+    // Pas de status, het aantal keer gespeeld, de beoordeling of notities aan.
     public async Task<CollectionRecordDto> UpdateCollectionAsync(
         Guid ownerId,
         Guid recordId,
@@ -152,7 +155,7 @@ public sealed class CollectionService(
         return ToDto(record, game);
     }
 
-    // Remove a game from a member's collection.
+    // Verwijder een collectie-item van dit lid.
     public async Task DeleteCollectionAsync(
         Guid ownerId,
         Guid recordId,
@@ -165,7 +168,7 @@ public sealed class CollectionService(
         await _collectionRepository.SaveChangesAsync(ct);
     }
 
-    // Keep collection response mapping consistent across list, create and update.
+    // Zet een collectie-item op één vaste manier om naar gegevens voor de frontend.
     private static CollectionRecordDto ToDto(CollectionRecord record, Game? game)
     {
         return new CollectionRecordDto(
@@ -184,7 +187,7 @@ public sealed class CollectionService(
             record.PhotoDataUrl is not null);
     }
 
-    // Find a collection record and ensure it belongs to the signed-in member.
+    // Zoek het collectie-item en controleer meteen of het van dit lid is.
     private async Task<CollectionRecord> GetRequiredCollectionRecordAsync(
         Guid ownerId,
         Guid recordId,
@@ -198,6 +201,7 @@ public sealed class CollectionService(
             ?? throw new NotFoundException("Collection record not found.");
     }
 
+    // Maak een nieuw catalogusspel nadat de ingevulde gegevens zijn gecontroleerd.
     private static Game BuildGame(CreateGameDto input)
     {
         if (string.IsNullOrWhiteSpace(input.Title) || string.IsNullOrWhiteSpace(input.Publisher) ||
@@ -219,7 +223,8 @@ public sealed class CollectionService(
         };
     }
 
-    // Both adding and editing use the same collection rules.
+    // Gebruik dezelfde controles bij het toevoegen en aanpassen van een collectie-item.
+    // Controleer of status, aantal keer gespeeld en beoordeling bij elkaar passen.
     private async Task<CollectionStatus> ValidatePlayDetailsAsync(Guid ownerId, Guid? recordId,
         CollectionStatus status, int playCount, int? rating, int previousPlayCount, CancellationToken ct)
     {
@@ -282,7 +287,7 @@ public sealed class CollectionService(
         return newStatus;
     }
 
-    // Store only bounded raster images, never arbitrary URLs or SVG/HTML uploads.
+    // Controleer het fotoformaat en de bestandsgrootte voordat de foto wordt opgeslagen.
     private static string? ValidatePhoto(string? value)
     {
         if (value is null) return null;

@@ -1,10 +1,11 @@
+// Deze hook haalt je collectie op en regelt het zoeken en omzetten van de gegevens voor de pagina.
 import { useEffect, useState } from "react";
 import type { CollectionRecord } from "../../api";
 import * as collectionsApi from "../../api/collections";
 import type { CollectionGame, CollectionStatus } from "../../types/CollectionGame";
 import { collectionGameImages } from "./gameImages";
 
-// Convert the backend status number to the frontend status text.
+// Zet de status uit de backend om naar de tekst die de frontend gebruikt.
 function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
   switch (status) {
     case 0:
@@ -16,6 +17,7 @@ function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
   }
 }
 
+// Deze hook houdt de collectie, laadstatus, foutmelding en zoekterm bij.
 export function useCollection() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -23,7 +25,7 @@ export function useCollection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Wait until typing pauses before sending a search request to the API.
+  // Wacht 300 milliseconden na het typen voordat de zoekopdracht wordt bijgewerkt.
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       setDebouncedSearch(search);
@@ -32,10 +34,11 @@ export function useCollection() {
     return () => window.clearTimeout(timeoutId);
   }, [search]);
 
-  // Load collection records; title search is performed by the backend.
+  // Haal de collectie op. Het zoeken op gametitel gebeurt in de backend.
   useEffect(() => {
     let ignore = false;
 
+    // Haal de collectie op en werk de lijst, laadstatus en eventuele foutmelding bij.
     async function loadCollection() {
       setLoading(true);
       setError(null);

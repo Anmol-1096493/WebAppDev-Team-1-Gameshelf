@@ -1,3 +1,4 @@
+// Deze pagina toont één game uit je collectie en laat je de gegevens aanpassen of verwijderen.
 import { useState } from "react";
 import type { CollectionFormInput } from "../../types/CollectionGame";
 import { CollectionRecordForm } from "./CollectionRecordForm";
@@ -25,13 +26,16 @@ export function CollectionDetailPage({
     deleteRecord,
     setError,
   } = useCollectionRecord(gameId);
+  // Bepaalt of de pagina de gegevens toont of het bewerkformulier.
   const [editing, setEditing] = useState(false);
 
+  // Sla de wijzigingen op en sluit het formulier als dat gelukt is.
   async function handleUpdateRecord(record: CollectionFormInput) {
     const updated = await updateRecord(record);
     if (updated) setEditing(false);
   }
 
+  // Vraag eerst om bevestiging en verwijder daarna het collectie-item.
   async function handleDeleteRecord() {
     if (!game || deleting) return;
 

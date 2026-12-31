@@ -1,8 +1,11 @@
+// Dit is de overzichtspagina met aparte tabs voor je eigen shelves en openbare shelves van andere leden.
 import { useState } from "react";
 import { ShelfList } from "./ShelfList";
 import { ShelfForm } from "./ShelfForm";
 import { useShelves } from "./useShelves";
 import "./ShelvesPage.css";
+
+type ShelvesTab = "mine" | "community";
 
 type ShelvesPageProps = {
   onSelectShelf?: (id: string) => void;
@@ -12,7 +15,16 @@ type ShelvesPageProps = {
 export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
   const { shelves, loading, creating, error, createShelf } = useShelves();
   const [showCreateForm, setShowCreateForm] = useState(false);
+  const [activeTab, setActiveTab] = useState<ShelvesTab>("mine");
 
+  // Toon in de gekozen tab alleen eigen shelves of openbare shelves van andere leden.
+  const visibleShelves = shelves.filter((shelf) =>
+    activeTab === "mine"
+      ? shelf.isOwner
+      : shelf.isPublic && !shelf.isOwner
+  );
+
+  // Maak een shelf aan en sluit het formulier als opslaan gelukt is.
   async function handleCreateShelf(shelf: {
     name: string;
     description: string;
@@ -42,14 +54,14 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
     <main className="shelves-page">
       <header className="shelves-page-header">
         <div>
-          <p className="shelves-page-eyebrow">MY SHELVES</p>
+          <p className="shelves-page-eyebrow">GAMESHELF COMMUNITY</p>
           <h1>Shelves</h1>
           <p className="shelves-page-description">
-            Organize games from your collection into personal shelves.
+            Manage your own shelves or discover public shelves from other members.
           </p>
         </div>
 
-        {!showCreateForm && (
+        {activeTab === "mine" && !showCreateForm && (
           <button
             type="button"
             className="shelves-create-button"
@@ -60,6 +72,33 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
           </button>
         )}
       </header>
+
+      <div className="shelves-tabs" role="tablist" aria-label="Shelf views">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "mine"}
+          className={activeTab === "mine" ? "shelves-tab shelves-tab--active" : "shelves-tab"}
+          onClick={() => {
+            setActiveTab("mine");
+            setShowCreateForm(false);
+          }}
+        >
+          My Shelves
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "community"}
+          className={activeTab === "community" ? "shelves-tab shelves-tab--active" : "shelves-tab"}
+          onClick={() => {
+            setActiveTab("community");
+            setShowCreateForm(false);
+          }}
+        >
+          Community Shelves
+        </button>
+      </div>
 
       {showCreateForm && (
         <div className="shelves-form-actions">
@@ -87,7 +126,25 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
       {creating && <p role="status">Creating shelf...</p>}
 
       {!showCreateForm && (
-        <ShelfList shelves={shelves} onSelectShelf={onSelectShelf} />
+        <>
+          <div className="shelves-section-heading">
+            <h2>{activeTab === "mine" ? "My Shelves" : "Public Shelves from Members"}</h2>
+            <p className="text-muted">
+              {activeTab === "mine"
+                ? "Your private and public shelves."
+                : "Explore public shelves shared by other members."}
+            </p>
+          </div>
+          <ShelfList
+            shelves={visibleShelves}
+            onSelectShelf={onSelectShelf}
+            emptyMessage={
+              activeTab === "mine"
+                ? "You have not created any shelves yet."
+                : "No public shelves from other members are available yet."
+            }
+          />
+        </>
       )}
     </main>
   );

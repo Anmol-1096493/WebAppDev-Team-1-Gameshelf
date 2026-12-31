@@ -1,8 +1,9 @@
+// Dit DTO bevat de gegevens voor een nieuwe game die een lid zelf aan de catalogus toevoegt.
 using System.ComponentModel.DataAnnotations;
 
 namespace GameShelf.Api.Dtos;
 
-/// <summary>Information about a new edition in the shared game catalogue.</summary>
+/// <summary>De gegevens van een nieuwe game-uitvoering in de gezamenlijke catalogus.</summary>
 public sealed record CreateGameDto(
     [Required, StringLength(150)] string Title,
     [Required, StringLength(100)] string Publisher,

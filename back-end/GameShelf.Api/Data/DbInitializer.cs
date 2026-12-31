@@ -1,3 +1,4 @@
+// Dit bestand vult de database met voorbeeldgegevens. Het bevat ook de voorbeeldcollecties en shelves.
 using GameShelf.Api.Models;
 using GameShelf.Api.Services;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ public static class DbInitializer
 {
     public const string DefaultPassword = "Admin001";
 
+    // Maak de tabellen en voorbeeldgegevens klaar wanneer de applicatie start.
     public static async Task SeedAsync(GameShelfDbContext db)
     {
         await DatabaseUpgrade.ApplyAsync(db);
@@ -166,7 +168,7 @@ public static class DbInitializer
         await transaction.CommitAsync();
     }
 
-    /// <summary>Adds a larger, repeatable demo dataset for the Collections and Shelves module.</summary>
+    /// <summary>Voegt vaste voorbeeldgegevens toe voor Collections en Shelves.</summary>
     private static async Task SeedCollectionsAndShelvesAsync(GameShelfDbContext db)
     {
         const string version = "collections-shelves-v2";
@@ -177,7 +179,7 @@ public static class DbInitializer
         Guid MemberId(string userName) => members.Single(m =>
             m.UserName.Equals(userName, StringComparison.OrdinalIgnoreCase)).Id;
 
-        // Add 23 records across three members. This brings a clean demo database to 30 records.
+        // Voeg collectie-items toe voor drie leden. Zo bevat een lege demodatabase 30 collectie-items.
         // Each member gets a distinct set of games, respecting the unique owner/game index.
         var recordsByNumber = new Dictionary<int, CollectionRecord>();
         for (var number = 8; number <= 30; number++)
@@ -217,7 +219,7 @@ public static class DbInitializer
         }
         await db.SaveChangesAsync();
 
-        // Add 22 shelves, owned by the same members as the records they contain.
+        // Maak 22 shelves aan voor dezelfde leden als de collectie-items.
         var shelvesByNumber = new Dictionary<int, Shelf>();
         for (var number = 4; number <= 25; number++)
         {
@@ -261,7 +263,7 @@ public static class DbInitializer
             }
         }
 
-        // One link per seeded shelf, plus two extra links to demonstrate multiple games per shelf.
+        // Koppel games aan shelves. Sommige shelves krijgen meerdere games als voorbeeld.
         for (var shelfNumber = 4; shelfNumber <= 25; shelfNumber++)
             await AddShelfLinkAsync(shelfNumber, shelfNumber + 4);
         await AddShelfLinkAsync(4, 9);
@@ -273,6 +275,7 @@ public static class DbInitializer
             version, DateTimeOffset.UtcNow.ToString("O"));
     }
 
+    // Werk wachtwoorden van de demo-accounts bij als de beveiligingsmethode is veranderd.
     private static async Task UpgradeDemoPasswordsAsync(GameShelfDbContext db)
     {
         const string version = "bcrypt-passwords-v1";

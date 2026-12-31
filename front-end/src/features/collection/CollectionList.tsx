@@ -1,4 +1,5 @@
 
+// Dit onderdeel toont de collectie als een lijst met gamekaarten.
 import type { CollectionGame } from "../../types/CollectionGame";
 import { CollectionCard } from "./CollectionCard";
 
@@ -7,7 +8,7 @@ type CollectionListProps = {
   onSelectGame?: (id: string) => void;
 };
 
-// Grid rendering the list of game cards or no-results message
+// Zet de games in een raster en toont een bericht als er geen resultaten zijn.
 export function CollectionList({ games, onSelectGame }: CollectionListProps) {
   // Show a message when there are no games to display.
   if (games.length === 0) {

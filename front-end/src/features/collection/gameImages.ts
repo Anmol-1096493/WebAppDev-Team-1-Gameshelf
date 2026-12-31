@@ -1,3 +1,4 @@
+// Dit bestand koppelt bekende game-ID's aan de afbeeldingen die in de frontend zijn opgeslagen.
 import azulImage from "../../assets/games/azul.svg";
 import carcassonneImage from "../../assets/games/carcassonne.svg";
 import catanImage from "../../assets/games/catan.svg";

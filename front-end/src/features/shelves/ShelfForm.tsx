@@ -1,3 +1,4 @@
+// Dit formulier wordt gebruikt om een shelf aan te maken of de naam, beschrijving en zichtbaarheid aan te passen.
 
 import { useState } from "react";
 import type { FormEvent } from "react";
@@ -15,6 +16,7 @@ type ShelfFormProps = {
   }) => void;
 };
 
+// Toon het formulier en geef de ingevulde shelfgegevens door aan de pagina.
 export function ShelfForm({
   mode = "create",
   initialShelf,
@@ -31,6 +33,7 @@ export function ShelfForm({
 
   const isEditMode = mode === "edit";
 
+  // Controleer de invoer en geef de shelfgegevens door aan de pagina.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSubmitting) return;

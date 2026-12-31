@@ -1,3 +1,4 @@
+// Dit onderdeel toont de invoervelden voor een game die nog niet in de catalogus staat.
 import type { NewGameInput } from "../../types/CollectionGame";
 
 type NewGameFieldsProps = {
@@ -6,6 +7,7 @@ type NewGameFieldsProps = {
   disabled: boolean;
 };
 
+// Toon de invoervelden en geef wijzigingen door aan het hoofdformulier.
 export function NewGameFields({ game, onChange, disabled }: NewGameFieldsProps) {
   return (
     <fieldset className="collection-new-game" disabled={disabled}>

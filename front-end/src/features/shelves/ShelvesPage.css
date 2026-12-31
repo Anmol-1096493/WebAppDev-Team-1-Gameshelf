@@ -1,3 +1,4 @@
+/* Deze stijlen bepalen de opmaak van het shelves-overzicht en de tabs. */
 
 .shelves-page {
   display: flex;
@@ -257,5 +258,56 @@
   .shelves-create-button:hover,
   .shelf-view-button:hover {
     transform: none;
+  }
+}
+
+
+/* Shelf view tabs */
+.shelves-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border-bottom: 1px solid #dedede;
+  padding-bottom: 0.75rem;
+}
+
+.shelves-tab {
+  min-height: 44px;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid #dedede;
+  border-radius: 10px;
+  background: var(--surface, #ffffff);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.shelves-tab--active {
+  border-color: var(--color-primary, #6255d9);
+  background: var(--color-primary, #6255d9);
+  color: #ffffff;
+}
+
+.shelves-tab:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.shelves-section-heading h2 {
+  margin: 0 0 0.4rem;
+}
+
+.shelves-section-heading p {
+  margin: 0;
+}
+
+@media (max-width: 650px) {
+  .shelves-tabs {
+    flex-direction: column;
+  }
+
+  .shelves-tab {
+    width: 100%;
   }
 }

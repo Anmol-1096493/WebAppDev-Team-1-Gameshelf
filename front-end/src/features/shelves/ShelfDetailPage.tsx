@@ -1,3 +1,4 @@
+// Deze pagina toont de inhoud van één shelf en laat de eigenaar deze beheren.
 import { useState } from "react";
 import type { ShelfVisibility } from "../../types/Shelf";
 import { ShelfForm } from "./ShelfForm";
@@ -10,6 +11,7 @@ type ShelfDetailPageProps = {
   onDeleted?: () => void;
 };
 
+// Combineer de shelfgegevens, de games en de beheerknoppen op één pagina.
 export function ShelfDetailPage({
   shelfId,
   onDeleted,
@@ -30,11 +32,16 @@ export function ShelfDetailPage({
     removeGame,
   } = useShelfDetail(shelfId);
 
+  // Bepaalt of de eigenaar de lijst met games om toe te voegen ziet.
   const [showAddGames, setShowAddGames] = useState(false);
+  // Bepaalt of de shelfgegevens in een formulier aangepast worden.
   const [editing, setEditing] = useState(false);
 
+  // Deze gegevens bepalen welke informatie en knoppen de bezoeker mag zien.
   const isPublic = activeShelf?.isPublic ?? false;
+  const isOwner = activeShelf?.isOwner ?? false;
 
+  // Sla de aangepaste shelf op en sluit het formulier als dat gelukt is.
   async function handleUpdateShelf(shelf: {
     name: string;
     description: string;
@@ -44,6 +51,7 @@ export function ShelfDetailPage({
     if (updated) setEditing(false);
   }
 
+  // Verwijder de shelf pas nadat de gebruiker dit heeft bevestigd.
   async function handleDeleteShelf() {
     if (!activeShelf || deleting) return;
 
@@ -57,11 +65,13 @@ export function ShelfDetailPage({
     if (deleted) onDeleted?.();
   }
 
+  // Voeg een game toe en sluit daarna de lijst met beschikbare games.
   async function handleAddGame(collectionRecordId: string) {
     const added = await addGame(collectionRecordId);
     if (added) setShowAddGames(false);
   }
 
+  // Haal de game alleen van deze shelf af.
   async function handleRemoveGame(collectionRecordId: string) {
     await removeGame(collectionRecordId);
   }
@@ -74,7 +84,7 @@ export function ShelfDetailPage({
     );
   }
 
-  if (editing && activeShelf) {
+  if (editing && activeShelf && isOwner) {
     return (
       <main className="shelf-detail-page">
         <div className="shelf-edit-actions">
@@ -102,6 +112,7 @@ export function ShelfDetailPage({
     );
   }
 
+  // Toon bij het toevoegen alleen games die nog niet op deze shelf staan.
   const availableGames = collectionGames.filter(
     (collectionGame) =>
       !shelfGames.some(
@@ -139,43 +150,47 @@ export function ShelfDetailPage({
             {isPublic ? "Public" : "Private"}
           </span>
 
-          <div className="shelf-detail-buttons">
-            <button
-              type="button"
-              className="shelf-add-button"
-              onClick={() => {
-                setEditing(true);
-                setShowAddGames(false);
-              }}
-              disabled={deleting}
-            >
-              Edit Shelf
-            </button>
+          {isOwner ? (
+            <div className="shelf-detail-buttons">
+              <button
+                type="button"
+                className="shelf-add-button"
+                onClick={() => {
+                  setEditing(true);
+                  setShowAddGames(false);
+                }}
+                disabled={deleting}
+              >
+                Edit Shelf
+              </button>
 
-            <button
-              type="button"
-              className="shelf-add-button"
-              onClick={() => setShowAddGames((current) => !current)}
-              disabled={deleting || addingGame}
-            >
-              {showAddGames ? "Cancel" : "Add Game"}
-            </button>
+              <button
+                type="button"
+                className="shelf-add-button"
+                onClick={() => setShowAddGames((current) => !current)}
+                disabled={deleting || addingGame}
+              >
+                {showAddGames ? "Cancel" : "Add Game"}
+              </button>
 
-            <button
-              type="button"
-              className="shelf-delete-button"
-              onClick={handleDeleteShelf}
-              disabled={deleting}
-            >
-              {deleting ? "Deleting..." : "Delete Shelf"}
-            </button>
-          </div>
+              <button
+                type="button"
+                className="shelf-delete-button"
+                onClick={handleDeleteShelf}
+                disabled={deleting}
+              >
+                {deleting ? "Deleting..." : "Delete Shelf"}
+              </button>
+            </div>
+          ) : (
+            <p className="text-muted">This is a public shelf shared by another member.</p>
+          )}
         </div>
       </header>
 
       {error && <p className="alert alert--error">{error}</p>}
 
-      {showAddGames && (
+      {isOwner && showAddGames && (
         <section className="shelf-add-games" aria-labelledby="add-games-title">
           <h2 id="add-games-title">Add games from your collection</h2>
 
@@ -242,34 +257,40 @@ export function ShelfDetailPage({
                   <div className="shelf-game-content">
                     <h3>{game.gameTitle}</h3>
 
-                    <div className="shelf-game-meta">
-                      <span>
-                        <strong>Plays:</strong> {game.playCount}
-                      </span>
+                    {isOwner && (
+                      <>
+                        <div className="shelf-game-meta">
+                          <span>
+                            <strong>Plays:</strong> {game.playCount}
+                          </span>
 
-                      <span>
-                        <strong>Rating:</strong>{" "}
-                        {game.rating !== null
-                          ? `${game.rating}/10`
-                          : "Not rated"}
-                      </span>
-                    </div>
+                          <span>
+                            <strong>Rating:</strong>{" "}
+                            {game.rating !== null
+                              ? `${game.rating}/10`
+                              : "Not rated"}
+                          </span>
+                        </div>
 
-                    {game.note && (
-                      <div className="shelf-game-notes">
-                        <strong>Notes:</strong>
-                        <p>{game.note}</p>
-                      </div>
+                        {game.note && (
+                          <div className="shelf-game-notes">
+                            <strong>Notes:</strong>
+                            <p>{game.note}</p>
+                          </div>
+                        )}
+                      </>
                     )}
 
-                    <button
-                      type="button"
-                      className="shelf-game-remove-button"
-                      onClick={() => handleRemoveGame(game.collectionRecordId)}
-                      disabled={removingGame}
-                    >
-                      {removingGame ? "Removing..." : "Remove"}
-                    </button>
+                    {isOwner && (
+                      <button
+                        type="button"
+                        className="shelf-game-remove-button"
+                        onClick={() => handleRemoveGame(game.collectionRecordId)}
+                        disabled={removingGame}
+                      >
+                        {removingGame ? "Removing..." : "Remove"}
+                      </button>
+                    )}
                   </div>
                 </article>
               );

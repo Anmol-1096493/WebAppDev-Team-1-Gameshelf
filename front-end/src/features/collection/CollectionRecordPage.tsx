@@ -1,3 +1,4 @@
+// Deze pagina toont het formulier waarmee je een game aan je collectie toevoegt.
 import type { CollectionFormInput } from "../../types/CollectionGame";
 import { CollectionRecordForm } from "./CollectionRecordForm";
 import { useCollectionRecord } from "./useCollectionRecord";
@@ -17,6 +18,7 @@ export function CollectionRecordPage({
     createRecord,
   } = useCollectionRecord();
 
+  // Sla het nieuwe collectie-item op en meld aan de overzichtspagina dat dit gelukt is.
   async function handleSubmitRecord(record: CollectionFormInput) {
     const created = await createRecord(record);
     if (created) onCreated();

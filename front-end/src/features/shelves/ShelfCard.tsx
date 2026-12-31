@@ -1,3 +1,4 @@
+// Dit onderdeel toont één shelf met de naam, zichtbaarheid en het aantal games.
 import type { Shelf } from "../../types/Shelf";
 
 type ShelfCardProps = {
@@ -5,7 +6,7 @@ type ShelfCardProps = {
   onSelect?: (id: string) => void;
 };
 
-// Card component showing a single shelf and its visibility
+// De kaart laat zien of de shelf openbaar of privé is.
 export function ShelfCard({ shelf, onSelect }: ShelfCardProps) {
   const visibility = shelf.isPublic ? "Public" : "Private";
 

@@ -1,3 +1,4 @@
+// Deze hook haalt de gegevens van één collectie-item op en regelt toevoegen, aanpassen en verwijderen.
 import { useEffect, useState } from "react";
 import { request, type CollectionRecord, type Game } from "../../api";
 import * as collectionsApi from "../../api/collections";
@@ -8,6 +9,7 @@ import type {
 } from "../../types/CollectionGame";
 import { collectionGameImages } from "./gameImages";
 
+// Zet de statuswaarde uit de backend om naar de tekst die de frontend gebruikt.
 function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
   switch (status) {
     case 0:
@@ -19,6 +21,7 @@ function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
   }
 }
 
+// Zet de API-gegevens om naar het formaat dat de detailpagina en het formulier gebruiken.
 function toCollectionGameDetail(record: CollectionRecord): CollectionGameDetail {
   return {
     id: record.id,
@@ -40,6 +43,7 @@ function toCollectionGameDetail(record: CollectionRecord): CollectionGameDetail 
   };
 }
 
+// Deze hook regelt het ophalen en opslaan van één collectie-item.
 export function useCollectionRecord(gameId?: number | string) {
   const [game, setGame] = useState<CollectionGameDetail | null>(null);
   const [games, setGames] = useState<Game[]>([]);
@@ -49,10 +53,11 @@ export function useCollectionRecord(gameId?: number | string) {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  // Load the selected collection record when this hook is used for its detail page.
+  // Haal het gekozen collectie-item op als deze hook op de detailpagina wordt gebruikt.
   useEffect(() => {
     let ignore = false;
 
+    // Haal het gekozen collectie-item op voor de detailpagina.
     async function loadRecord() {
       if (gameId === undefined) {
         setLoadingRecord(false);
@@ -89,10 +94,11 @@ export function useCollectionRecord(gameId?: number | string) {
     };
   }, [gameId]);
 
-  // Load catalogue games for the create and edit forms.
+  // Haal de catalogusgames op die in het formulier gekozen kunnen worden.
   useEffect(() => {
     let ignore = false;
 
+    // Haal de beschikbare catalogusgames op voor het formulier.
     async function loadGames() {
       setLoadingGames(true);
 
@@ -115,6 +121,7 @@ export function useCollectionRecord(gameId?: number | string) {
     };
   }, []);
 
+  // Sla een nieuw collectie-item op via de API.
   async function createRecord(record: CollectionFormInput): Promise<boolean> {
     if (saving) return false;
 
@@ -143,6 +150,7 @@ export function useCollectionRecord(gameId?: number | string) {
     }
   }
 
+  // Sla wijzigingen van het huidige collectie-item op.
   async function updateRecord(record: CollectionFormInput): Promise<boolean> {
     if (!game || saving) return false;
 
@@ -171,6 +179,7 @@ export function useCollectionRecord(gameId?: number | string) {
     }
   }
 
+  // Verwijder het huidige collectie-item uit de collectie.
   async function deleteRecord(): Promise<boolean> {
     if (!game || deleting) return false;
 

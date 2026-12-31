@@ -1,3 +1,4 @@
+// Dit is de overzichtspagina van je collectie. Je kunt hier zoeken en filteren op speelstatus.
 import { useState } from "react";
 import type { CollectionStatus } from "../../types/CollectionGame";
 import { CollectionList } from "./CollectionList";
@@ -8,6 +9,7 @@ type CollectionPageProps = {
   onSelectGame?: (id: string) => void;
 };
 
+// Toon een duidelijk bericht wanneer de collectie nog leeg is.
 function EmptyCollectionState() {
   return (
     <section className="collection-empty-state" aria-labelledby="empty-collection-title">
@@ -18,11 +20,13 @@ function EmptyCollectionState() {
 }
 
 // Page component coordinating the collection view and its presentation.
+// Combineer de collectiegegevens, zoekfunctie en filters op één pagina.
 export function CollectionPage({ onSelectGame }: CollectionPageProps) {
   const { games, loading, error, search, setSearch } = useCollection();
+  // Bewaar welke status de gebruiker wil zien; 'All' toont alle games.
   const [statusFilter, setStatusFilter] = useState<CollectionStatus | "All">("All");
 
-  // Status remains a presentation filter; title search is handled by the backend.
+  // Het statusfilter werkt op de opgehaalde lijst. Zoeken op titel gebeurt in de backend.
   const filteredGames = games.filter(
     (game) => statusFilter === "All" || game.status === statusFilter
   );

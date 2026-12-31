@@ -1,4 +1,4 @@
-
+// Dit bestand bevat de regels voor shelves, zoals eigenaarschap controleren en games toevoegen of verwijderen.
 using GameShelf.Api.Data;
 using GameShelf.Api.Dtos;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +13,7 @@ public sealed class ShelfService(GameShelfDbContext db)
     // Keep the database context so we can access shelves and their games.
     private readonly GameShelfDbContext _db = db;
 
-    // Get all shelves owned by one member and all public shelves.
+    // Haal alle eigen shelves op, plus openbare shelves van andere leden.
     public async Task<IEnumerable<ShelfDto>> ListShelvesAsync(
         Guid ownerId,
         CancellationToken ct)
@@ -26,13 +26,14 @@ public sealed class ShelfService(GameShelfDbContext db)
                 shelf.Name,
                 shelf.Description,
                 shelf.IsPublic,
-                shelf.Games.Count))
+                shelf.Games.Count,
+                shelf.OwnerId == ownerId))
             .ToListAsync(ct);
 
         return shelves;
     }
 
-    // Create a new shelf for one member.
+    // Maak een nieuwe shelf aan en koppel die aan het ingelogde lid.
     public async Task<ShelfDto> CreateShelfAsync(
         Guid ownerId,
         CreateShelfDto request,
@@ -64,10 +65,11 @@ public sealed class ShelfService(GameShelfDbContext db)
             shelf.Name,
             shelf.Description,
             shelf.IsPublic,
-            0);
+            0,
+            true);
     }
 
-    // Update an existing shelf owned by one member.
+    // Pas een bestaande shelf aan. Alleen de eigenaar mag dit doen.
     public async Task<ShelfDto> UpdateShelfAsync(
         Guid ownerId,
         Guid shelfId,
@@ -98,10 +100,11 @@ public sealed class ShelfService(GameShelfDbContext db)
             shelf.Description,
             shelf.IsPublic,
             await _db.ShelfGames.CountAsync(
-                game => game.ShelfId == shelf.Id, ct));
+                game => game.ShelfId == shelf.Id, ct),
+            true);
     }
 
-    // Delete an existing shelf owned by one member.
+    // Verwijder een shelf. Alleen de eigenaar mag dit doen.
     public async Task DeleteShelfAsync(
         Guid ownerId,
         Guid shelfId,
@@ -115,7 +118,7 @@ public sealed class ShelfService(GameShelfDbContext db)
         await _db.SaveChangesAsync(ct);
     }
 
-    // Add a game from the member's collection to a shelf.
+    // Voeg een game uit de eigen collectie toe aan een eigen shelf.
     public async Task AddGameToShelfAsync(
         Guid ownerId,
         Guid shelfId,
@@ -163,7 +166,7 @@ public sealed class ShelfService(GameShelfDbContext db)
         await _db.SaveChangesAsync(ct);
     }
 
-    // Remove a game from a shelf.
+    // Verwijder alleen de koppeling tussen de game en deze shelf.
     public async Task RemoveGameFromShelfAsync(
         Guid ownerId,
         Guid shelfId,
@@ -191,7 +194,8 @@ public sealed class ShelfService(GameShelfDbContext db)
         await _db.SaveChangesAsync(ct);
     }
 
-    // Find a shelf or return the existing not-found response.
+    // Zoek een shelf op. Geef een foutmelding als deze niet bestaat.
+    // Zoek de shelf op en geef een foutmelding als deze niet bestaat.
     private async Task<GameShelf.Api.Models.Shelf> GetRequiredShelfAsync(
         Guid shelfId,
         CancellationToken ct)
@@ -200,7 +204,7 @@ public sealed class ShelfService(GameShelfDbContext db)
             ?? throw new NotFoundException("Shelf not found.");
     }
 
-    // Find a shelf and ensure that the signed-in member owns it.
+    // Controleer of de shelf bestaat en van het ingelogde lid is.
     private async Task<GameShelf.Api.Models.Shelf> GetRequiredOwnedShelfAsync(
         Guid ownerId,
         Guid shelfId,
@@ -217,7 +221,8 @@ public sealed class ShelfService(GameShelfDbContext db)
         return shelf;
     }
 
-    // Get all games that belong to one shelf.
+    // Haal de games van een shelf op. Persoonlijke speelgegevens zijn alleen zichtbaar voor de eigenaar.
+    // Haal de games op en verberg persoonlijke speelgegevens voor andere leden.
     public async Task<IEnumerable<ShelfGameDto>> ListShelfGamesAsync(
         Guid ownerId,
         Guid shelfId,
@@ -238,9 +243,9 @@ public sealed class ShelfService(GameShelfDbContext db)
                 game.CollectionRecordId,
                 game.CollectionRecord.GameId,
                 game.CollectionRecord.Game.Title,
-                game.CollectionRecord.PlayCount,
-                game.CollectionRecord.Rating,
-                game.CollectionRecord.Note))
+                shelf.OwnerId == ownerId ? game.CollectionRecord.PlayCount : 0,
+                shelf.OwnerId == ownerId ? game.CollectionRecord.Rating : null,
+                shelf.OwnerId == ownerId ? game.CollectionRecord.Note : string.Empty))
             .ToListAsync(ct);
 
         return games;

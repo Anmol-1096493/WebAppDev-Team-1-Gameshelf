@@ -1,3 +1,4 @@
+// Hier staan de types voor games, spelstatussen en de gegevens van het collectieformulier.
 // Shared game statuses to prevent typos across components
 export type CollectionStatus = "Not Played" | "In Progress" | "Played";
 
