@@ -1,4 +1,3 @@
-// Deze hook haalt de shelves op en regelt het aanmaken van een nieuwe shelf.
 import { useEffect, useState } from "react";
 import * as shelvesApi from "../../api/shelves";
 import type { Shelf, ShelfVisibility } from "../../types/Shelf";
