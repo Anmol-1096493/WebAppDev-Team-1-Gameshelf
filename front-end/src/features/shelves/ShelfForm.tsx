@@ -1,3 +1,4 @@
+// Dit formulier wordt gebruikt om een shelf aan te maken of de naam, beschrijving en zichtbaarheid aan te passen.
 
 import { useState } from "react";
 import type { FormEvent } from "react";
