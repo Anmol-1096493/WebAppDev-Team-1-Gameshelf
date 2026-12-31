@@ -1,3 +1,4 @@
+// Deze hook haalt je collectie op en regelt het zoeken en omzetten van de gegevens voor de pagina.
 import { useEffect, useState } from "react";
 import type { CollectionRecord } from "../../api";
 import * as collectionsApi from "../../api/collections";
