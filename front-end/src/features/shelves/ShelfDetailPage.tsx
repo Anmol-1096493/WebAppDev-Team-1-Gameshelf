@@ -34,9 +34,11 @@ export function ShelfDetailPage({
   const [showAddGames, setShowAddGames] = useState(false);
   const [editing, setEditing] = useState(false);
 
+  // Deze gegevens bepalen welke informatie en knoppen de bezoeker mag zien.
   const isPublic = activeShelf?.isPublic ?? false;
   const isOwner = activeShelf?.isOwner ?? false;
 
+  // Sla de aangepaste shelf op en sluit het formulier als dat gelukt is.
   async function handleUpdateShelf(shelf: {
     name: string;
     description: string;
@@ -46,6 +48,7 @@ export function ShelfDetailPage({
     if (updated) setEditing(false);
   }
 
+  // Verwijder de shelf pas nadat de gebruiker dit heeft bevestigd.
   async function handleDeleteShelf() {
     if (!activeShelf || deleting) return;
 
@@ -59,11 +62,13 @@ export function ShelfDetailPage({
     if (deleted) onDeleted?.();
   }
 
+  // Voeg een game toe en sluit daarna de lijst met beschikbare games.
   async function handleAddGame(collectionRecordId: string) {
     const added = await addGame(collectionRecordId);
     if (added) setShowAddGames(false);
   }
 
+  // Haal de game alleen van deze shelf af.
   async function handleRemoveGame(collectionRecordId: string) {
     await removeGame(collectionRecordId);
   }
@@ -104,6 +109,7 @@ export function ShelfDetailPage({
     );
   }
 
+  // Toon bij het toevoegen alleen games die nog niet op deze shelf staan.
   const availableGames = collectionGames.filter(
     (collectionGame) =>
       !shelfGames.some(
