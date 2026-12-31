@@ -1,3 +1,4 @@
+// Dit onderdeel toont de invoervelden voor een game die nog niet in de catalogus staat.
 import type { NewGameInput } from "../../types/CollectionGame";
 
 type NewGameFieldsProps = {
