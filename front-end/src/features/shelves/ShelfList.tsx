@@ -1,3 +1,4 @@
+// Dit onderdeel toont een lijst met shelves of een bericht als de lijst leeg is.
 import type { Shelf } from "../../types/Shelf";
 import { ShelfCard } from "./ShelfCard";
 
