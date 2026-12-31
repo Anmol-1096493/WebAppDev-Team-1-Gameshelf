@@ -6,6 +6,7 @@ import * as shelvesApi from "../../api/shelves";
 import type { ShelfGame } from "../../api/shelves";
 import type { Shelf, ShelfVisibility } from "../../types/Shelf";
 
+// Deze hook bewaart de gegevens van één shelf en voert de acties op die shelf uit.
 export function useShelfDetail(shelfId?: string) {
   const [activeShelf, setActiveShelf] = useState<Shelf | null>(null);
   const [shelfGames, setShelfGames] = useState<ShelfGame[]>([]);
@@ -17,6 +18,7 @@ export function useShelfDetail(shelfId?: string) {
   const [addingGame, setAddingGame] = useState(false);
   const [removingGame, setRemovingGame] = useState(false);
 
+  // Laad de shelf, de games erop en de eigen collectie wanneer de gekozen shelf verandert.
   useEffect(() => {
     let ignore = false;
 
@@ -65,6 +67,7 @@ export function useShelfDetail(shelfId?: string) {
     };
   }, [shelfId]);
 
+  // Pas de naam, beschrijving of zichtbaarheid van de eigen shelf aan.
   async function updateShelf(shelf: {
     name: string;
     description: string;
@@ -88,6 +91,7 @@ export function useShelfDetail(shelfId?: string) {
     }
   }
 
+  // Verwijder de huidige shelf.
   async function deleteShelf() {
     if (!shelfId || !activeShelf || deleting) return false;
 
@@ -103,6 +107,7 @@ export function useShelfDetail(shelfId?: string) {
     }
   }
 
+  // Voeg een game uit de eigen collectie toe aan deze shelf.
   async function addGame(collectionRecordId: string) {
     if (!shelfId || addingGame) return false;
 
@@ -122,6 +127,7 @@ export function useShelfDetail(shelfId?: string) {
     }
   }
 
+  // Haal een game van deze shelf af, zonder de game uit de collectie te verwijderen.
   async function removeGame(collectionRecordId: string) {
     if (!shelfId || removingGame) return false;
 
