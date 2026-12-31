@@ -32,6 +32,7 @@ export function ShelfForm({
 
   const isEditMode = mode === "edit";
 
+  // Controleer de invoer en geef de shelfgegevens door aan de pagina.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (isSubmitting) return;
