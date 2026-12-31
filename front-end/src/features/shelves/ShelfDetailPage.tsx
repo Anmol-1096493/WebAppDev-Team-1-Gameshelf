@@ -1,3 +1,4 @@
+// Deze pagina toont de inhoud van één shelf en laat de eigenaar deze beheren.
 import { useState } from "react";
 import type { ShelfVisibility } from "../../types/Shelf";
 import { ShelfForm } from "./ShelfForm";
