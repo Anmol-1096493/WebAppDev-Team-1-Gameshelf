@@ -1,3 +1,4 @@
+// Dit bestand bevat de regels voor de spellencollectie, zoals toevoegen, aanpassen, zoeken en verwijderen.
 
 using GameShelf.Api.Models;
 using GameShelf.Api.Repositories;
