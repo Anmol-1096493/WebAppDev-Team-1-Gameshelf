@@ -1,3 +1,4 @@
+// Dit bestand beschrijft hoe de modellen aan de database gekoppeld zijn en welke relaties en controles gelden.
 using GameShelf.Api.Models;
 using Microsoft.EntityFrameworkCore;
 
