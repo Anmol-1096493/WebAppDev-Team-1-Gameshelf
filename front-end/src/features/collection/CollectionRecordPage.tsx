@@ -18,6 +18,7 @@ export function CollectionRecordPage({
     createRecord,
   } = useCollectionRecord();
 
+  // Sla het nieuwe collectie-item op en meld aan de overzichtspagina dat dit gelukt is.
   async function handleSubmitRecord(record: CollectionFormInput) {
     const created = await createRecord(record);
     if (created) onCreated();
