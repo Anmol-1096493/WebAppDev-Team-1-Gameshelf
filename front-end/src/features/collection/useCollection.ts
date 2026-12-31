@@ -38,6 +38,7 @@ export function useCollection() {
   useEffect(() => {
     let ignore = false;
 
+    // Haal de collectie op en werk de lijst, laadstatus en eventuele foutmelding bij.
     async function loadCollection() {
       setLoading(true);
       setError(null);
