@@ -99,6 +99,7 @@ export function CollectionRecordForm({
   }, [photo]);
 
   // Controleer het bestandstype en de grootte van de gekozen foto.
+  function selectPhoto(file: File | undefined) {
     setPhotoError(null);
 
     if (!file) return;
@@ -122,6 +123,7 @@ export function CollectionRecordForm({
   }
 
   // Gebruik weer de standaardafbeelding uit de catalogus.
+  function useCataloguePhoto() {
     setPhoto(null);
     setRemovePhoto(Boolean(initialRecord?.hasCustomPhoto));
     setPhotoError(null);
@@ -132,6 +134,7 @@ export function CollectionRecordForm({
   }
 
   // Lees de foto zodat deze als gegevens naar de backend gestuurd kan worden.
+  function readPhoto(file: File): Promise<string> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
 
