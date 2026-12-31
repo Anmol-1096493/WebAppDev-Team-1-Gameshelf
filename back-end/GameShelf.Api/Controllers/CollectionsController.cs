@@ -14,7 +14,7 @@ namespace GameShelf.Api.Controllers;
 public sealed class CollectionsController(CollectionService service)
     : AuthenticatedController
 {
-    // Get the collection of the signed-in member.
+    // Geef de collectie van het ingelogde lid terug.
     [HttpGet]
     public async Task<ActionResult<IEnumerable<CollectionRecordDto>>> GetMyCollection(
         [FromQuery] string? search,
@@ -24,7 +24,7 @@ public sealed class CollectionsController(CollectionService service)
         return Ok(records);
     }
 
-    // Add a game to the signed-in member's collection.
+    // Voeg een game toe aan de collectie van het ingelogde lid.
     [HttpPost]
     public async Task<ActionResult<CollectionRecordDto>> AddToCollection(
         CreateCollectionRecordDto request,
@@ -34,7 +34,7 @@ public sealed class CollectionsController(CollectionService service)
         return StatusCode(StatusCodes.Status201Created, record);
     }
 
-    // Update a game in the signed-in member's collection.
+    // Pas een game in de collectie van het ingelogde lid aan.
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<CollectionRecordDto>> UpdateCollection(
         Guid id,
@@ -45,7 +45,7 @@ public sealed class CollectionsController(CollectionService service)
         return Ok(record);
     }
 
-    // Remove a game from the signed-in member's collection.
+    // Verwijder een game uit de collectie van het ingelogde lid.
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteCollection(Guid id, CancellationToken ct)
     {
