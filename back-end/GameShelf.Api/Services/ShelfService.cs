@@ -195,6 +195,7 @@ public sealed class ShelfService(GameShelfDbContext db)
     }
 
     // Zoek een shelf op. Geef een foutmelding als deze niet bestaat.
+    // Zoek de shelf op en geef een foutmelding als deze niet bestaat.
     private async Task<GameShelf.Api.Models.Shelf> GetRequiredShelfAsync(
         Guid shelfId,
         CancellationToken ct)
@@ -221,6 +222,7 @@ public sealed class ShelfService(GameShelfDbContext db)
     }
 
     // Haal de games van een shelf op. Persoonlijke speelgegevens zijn alleen zichtbaar voor de eigenaar.
+    // Haal de games op en verberg persoonlijke speelgegevens voor andere leden.
     public async Task<IEnumerable<ShelfGameDto>> ListShelfGamesAsync(
         Guid ownerId,
         Guid shelfId,
