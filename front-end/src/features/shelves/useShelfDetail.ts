@@ -1,3 +1,4 @@
+// Deze hook haalt een shelf en de games erop op en regelt de acties voor die shelf.
 import { useEffect, useState } from "react";
 import type { CollectionRecord } from "../../api";
 import * as collectionsApi from "../../api/collections";
