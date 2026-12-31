@@ -34,6 +34,7 @@ export function ShelfDetailPage({
   const [editing, setEditing] = useState(false);
 
   const isPublic = activeShelf?.isPublic ?? false;
+  const isOwner = activeShelf?.isOwner ?? false;
 
   async function handleUpdateShelf(shelf: {
     name: string;
@@ -74,7 +75,7 @@ export function ShelfDetailPage({
     );
   }
 
-  if (editing && activeShelf) {
+  if (editing && activeShelf && isOwner) {
     return (
       <main className="shelf-detail-page">
         <div className="shelf-edit-actions">
@@ -139,43 +140,47 @@ export function ShelfDetailPage({
             {isPublic ? "Public" : "Private"}
           </span>
 
-          <div className="shelf-detail-buttons">
-            <button
-              type="button"
-              className="shelf-add-button"
-              onClick={() => {
-                setEditing(true);
-                setShowAddGames(false);
-              }}
-              disabled={deleting}
-            >
-              Edit Shelf
-            </button>
+          {isOwner ? (
+            <div className="shelf-detail-buttons">
+              <button
+                type="button"
+                className="shelf-add-button"
+                onClick={() => {
+                  setEditing(true);
+                  setShowAddGames(false);
+                }}
+                disabled={deleting}
+              >
+                Edit Shelf
+              </button>
 
-            <button
-              type="button"
-              className="shelf-add-button"
-              onClick={() => setShowAddGames((current) => !current)}
-              disabled={deleting || addingGame}
-            >
-              {showAddGames ? "Cancel" : "Add Game"}
-            </button>
+              <button
+                type="button"
+                className="shelf-add-button"
+                onClick={() => setShowAddGames((current) => !current)}
+                disabled={deleting || addingGame}
+              >
+                {showAddGames ? "Cancel" : "Add Game"}
+              </button>
 
-            <button
-              type="button"
-              className="shelf-delete-button"
-              onClick={handleDeleteShelf}
-              disabled={deleting}
-            >
-              {deleting ? "Deleting..." : "Delete Shelf"}
-            </button>
-          </div>
+              <button
+                type="button"
+                className="shelf-delete-button"
+                onClick={handleDeleteShelf}
+                disabled={deleting}
+              >
+                {deleting ? "Deleting..." : "Delete Shelf"}
+              </button>
+            </div>
+          ) : (
+            <p className="text-muted">This is a public shelf shared by another member.</p>
+          )}
         </div>
       </header>
 
       {error && <p className="alert alert--error">{error}</p>}
 
-      {showAddGames && (
+      {isOwner && showAddGames && (
         <section className="shelf-add-games" aria-labelledby="add-games-title">
           <h2 id="add-games-title">Add games from your collection</h2>
 
@@ -262,14 +267,16 @@ export function ShelfDetailPage({
                       </div>
                     )}
 
-                    <button
-                      type="button"
-                      className="shelf-game-remove-button"
-                      onClick={() => handleRemoveGame(game.collectionRecordId)}
-                      disabled={removingGame}
-                    >
-                      {removingGame ? "Removing..." : "Remove"}
-                    </button>
+                    {isOwner && (
+                      <button
+                        type="button"
+                        className="shelf-game-remove-button"
+                        onClick={() => handleRemoveGame(game.collectionRecordId)}
+                        disabled={removingGame}
+                      >
+                        {removingGame ? "Removing..." : "Remove"}
+                      </button>
+                    )}
                   </div>
                 </article>
               );
