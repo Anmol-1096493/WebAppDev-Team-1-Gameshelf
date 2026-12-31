@@ -17,6 +17,7 @@ export function ShelvesPage({ onSelectShelf }: ShelvesPageProps) {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [activeTab, setActiveTab] = useState<ShelvesTab>("mine");
 
+  // Toon in de gekozen tab alleen eigen shelves of openbare shelves van andere leden.
   const visibleShelves = shelves.filter((shelf) =>
     activeTab === "mine"
       ? shelf.isOwner
