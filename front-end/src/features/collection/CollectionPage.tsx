@@ -20,6 +20,7 @@ function EmptyCollectionState() {
 // Page component coordinating the collection view and its presentation.
 export function CollectionPage({ onSelectGame }: CollectionPageProps) {
   const { games, loading, error, search, setSearch } = useCollection();
+  // Bewaar welke status de gebruiker wil zien; 'All' toont alle games.
   const [statusFilter, setStatusFilter] = useState<CollectionStatus | "All">("All");
 
   // Het statusfilter werkt op de opgehaalde lijst. Zoeken op titel gebeurt in de backend.
