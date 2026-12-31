@@ -5,7 +5,7 @@ import * as collectionsApi from "../../api/collections";
 import type { CollectionGame, CollectionStatus } from "../../types/CollectionGame";
 import { collectionGameImages } from "./gameImages";
 
-// Convert the backend status number to the frontend status text.
+// Zet de status uit de backend om naar de tekst die de frontend gebruikt.
 function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
   switch (status) {
     case 0:
@@ -25,7 +25,6 @@ export function useCollection() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Wait until typing pauses before sending a search request to the API.
   // Wacht 300 milliseconden na het typen voordat de zoekopdracht wordt bijgewerkt.
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
