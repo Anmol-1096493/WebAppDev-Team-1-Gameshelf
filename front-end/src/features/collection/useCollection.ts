@@ -17,6 +17,7 @@ function mapStatus(status: CollectionRecord["status"]): CollectionStatus {
   }
 }
 
+// Deze hook houdt de collectie, laadstatus, foutmelding en zoekterm bij.
 export function useCollection() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -25,6 +26,7 @@ export function useCollection() {
   const [error, setError] = useState<string | null>(null);
 
   // Wait until typing pauses before sending a search request to the API.
+  // Wacht 300 milliseconden na het typen voordat de zoekopdracht wordt bijgewerkt.
   useEffect(() => {
     const timeoutId = window.setTimeout(() => {
       setDebouncedSearch(search);
@@ -33,7 +35,7 @@ export function useCollection() {
     return () => window.clearTimeout(timeoutId);
   }, [search]);
 
-  // Load collection records; title search is performed by the backend.
+  // Haal de collectie op. Het zoeken op gametitel gebeurt in de backend.
   useEffect(() => {
     let ignore = false;
 
