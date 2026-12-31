@@ -31,7 +31,9 @@ export function ShelfDetailPage({
     removeGame,
   } = useShelfDetail(shelfId);
 
+  // Bepaalt of de eigenaar de lijst met games om toe te voegen ziet.
   const [showAddGames, setShowAddGames] = useState(false);
+  // Bepaalt of de shelfgegevens in een formulier aangepast worden.
   const [editing, setEditing] = useState(false);
 
   // Deze gegevens bepalen welke informatie en knoppen de bezoeker mag zien.
