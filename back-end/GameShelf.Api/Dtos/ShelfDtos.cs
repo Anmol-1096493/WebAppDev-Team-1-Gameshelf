@@ -1,3 +1,4 @@
+// In dit bestand staan de gegevens die de API gebruikt voor shelves en de games die erop staan.
 using System.ComponentModel.DataAnnotations;
 
 namespace GameShelf.Api.Dtos;
