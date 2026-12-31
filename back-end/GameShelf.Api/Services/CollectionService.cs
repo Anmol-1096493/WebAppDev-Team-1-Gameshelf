@@ -20,6 +20,7 @@ public sealed class CollectionService(
     private readonly IRepository<Game> _gameRepository = gameRepository;
 
     // Haal alleen de collectie-items op die bij dit lid horen.
+    // Haal alleen de collectie-items van dit lid op en zoek eventueel op gametitel.
     public async Task<IEnumerable<CollectionRecordDto>> ListCollectionAsync(
         Guid ownerId,
         CancellationToken ct,
@@ -47,6 +48,7 @@ public sealed class CollectionService(
     }
 
     // Voeg een bestaande game of een nieuwe game toe aan de collectie.
+    // Voeg een game toe en controleer of deze nog niet in de collectie staat.
     public async Task<CollectionRecordDto> AddToCollectionAsync(
         Guid ownerId,
         CreateCollectionRecordDto request,
@@ -222,6 +224,7 @@ public sealed class CollectionService(
     }
 
     // Gebruik dezelfde controles bij het toevoegen en aanpassen van een collectie-item.
+    // Controleer of status, aantal keer gespeeld en beoordeling bij elkaar passen.
     private async Task<CollectionStatus> ValidatePlayDetailsAsync(Guid ownerId, Guid? recordId,
         CollectionStatus status, int playCount, int? rating, int previousPlayCount, CancellationToken ct)
     {
