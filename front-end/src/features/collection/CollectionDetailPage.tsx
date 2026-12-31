@@ -26,6 +26,7 @@ export function CollectionDetailPage({
     deleteRecord,
     setError,
   } = useCollectionRecord(gameId);
+  // Bepaalt of de pagina de gegevens toont of het bewerkformulier.
   const [editing, setEditing] = useState(false);
 
   // Sla de wijzigingen op en sluit het formulier als dat gelukt is.
