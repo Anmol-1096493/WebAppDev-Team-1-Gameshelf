@@ -275,6 +275,7 @@ public static class DbInitializer
             version, DateTimeOffset.UtcNow.ToString("O"));
     }
 
+    // Werk wachtwoorden van de demo-accounts bij als de beveiligingsmethode is veranderd.
     private static async Task UpgradeDemoPasswordsAsync(GameShelfDbContext db)
     {
         const string version = "bcrypt-passwords-v1";
