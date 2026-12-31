@@ -6,6 +6,7 @@ export type Shelf = {
   description: string;
   isPublic: boolean;
   gameCount: number;
+  // True als deze shelf van de ingelogde gebruiker is.
   isOwner: boolean;
 };
 
