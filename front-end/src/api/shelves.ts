@@ -17,6 +17,7 @@ export type ShelfGame = {
   note: string;
 };
 
+// Zet de shelfgegevens om naar het formaat dat de backend verwacht.
 function toRequestBody(data: ShelfData) {
   return {
     name: data.name,
@@ -25,10 +26,12 @@ function toRequestBody(data: ShelfData) {
   };
 }
 
+// Haal je eigen shelves en de openbare shelves van andere leden op.
 export async function getAll(): Promise<Shelf[]> {
   return request<Shelf[]>("/api/shelves");
 }
 
+// Maak via de backend een nieuwe shelf aan.
 export async function create(data: ShelfData): Promise<Shelf> {
   return request<Shelf>("/api/shelves", {
     method: "POST",
@@ -36,6 +39,7 @@ export async function create(data: ShelfData): Promise<Shelf> {
   });
 }
 
+// Sla wijzigingen van een shelf op via de backend.
 export async function update(id: string, data: ShelfData): Promise<Shelf> {
   return request<Shelf>(`/api/shelves/${id}`, {
     method: "PUT",
@@ -43,16 +47,19 @@ export async function update(id: string, data: ShelfData): Promise<Shelf> {
   });
 }
 
+// Verwijder een shelf via de backend.
 export async function remove(id: string): Promise<void> {
   return request<void>(`/api/shelves/${id}`, {
     method: "DELETE",
   });
 }
 
+// Haal de games op die op een bepaalde shelf staan.
 export async function getGames(shelfId: string): Promise<ShelfGame[]> {
   return request<ShelfGame[]>(`/api/shelves/${shelfId}/games`);
 }
 
+// Voeg een game uit je collectie toe aan een shelf.
 export async function addGame(
   shelfId: string,
   collectionRecordId: string,
@@ -63,6 +70,7 @@ export async function addGame(
   });
 }
 
+// Haal een game van een shelf af zonder deze uit je collectie te verwijderen.
 export async function removeGame(
   shelfId: string,
   collectionRecordId: string,
