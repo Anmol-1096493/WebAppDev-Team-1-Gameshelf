@@ -1,8 +1,8 @@
+// Deze hook haalt de shelves op en regelt het aanmaken van een nieuwe shelf.
 import { useEffect, useState } from "react";
 import * as shelvesApi from "../../api/shelves";
 import type { Shelf, ShelfVisibility } from "../../types/Shelf";
 
-// Deze hook haalt alle zichtbare shelves op en houdt de status van aanmaken bij.
 export function useShelves() {
   const [shelves, setShelves] = useState<Shelf[]>([]);
   const [loading, setLoading] = useState(true);
