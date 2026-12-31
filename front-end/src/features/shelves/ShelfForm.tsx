@@ -16,6 +16,7 @@ type ShelfFormProps = {
   }) => void;
 };
 
+// Toon het formulier en geef de ingevulde shelfgegevens door aan de pagina.
 export function ShelfForm({
   mode = "create",
   initialShelf,
