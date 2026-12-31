@@ -247,24 +247,28 @@ export function ShelfDetailPage({
                   <div className="shelf-game-content">
                     <h3>{game.gameTitle}</h3>
 
-                    <div className="shelf-game-meta">
-                      <span>
-                        <strong>Plays:</strong> {game.playCount}
-                      </span>
+                    {isOwner && (
+                      <>
+                        <div className="shelf-game-meta">
+                          <span>
+                            <strong>Plays:</strong> {game.playCount}
+                          </span>
 
-                      <span>
-                        <strong>Rating:</strong>{" "}
-                        {game.rating !== null
-                          ? `${game.rating}/10`
-                          : "Not rated"}
-                      </span>
-                    </div>
+                          <span>
+                            <strong>Rating:</strong>{" "}
+                            {game.rating !== null
+                              ? `${game.rating}/10`
+                              : "Not rated"}
+                          </span>
+                        </div>
 
-                    {game.note && (
-                      <div className="shelf-game-notes">
-                        <strong>Notes:</strong>
-                        <p>{game.note}</p>
-                      </div>
+                        {game.note && (
+                          <div className="shelf-game-notes">
+                            <strong>Notes:</strong>
+                            <p>{game.note}</p>
+                          </div>
+                        )}
+                      </>
                     )}
 
                     {isOwner && (
