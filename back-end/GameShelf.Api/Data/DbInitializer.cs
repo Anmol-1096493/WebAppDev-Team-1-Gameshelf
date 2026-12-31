@@ -10,6 +10,7 @@ public static class DbInitializer
 {
     public const string DefaultPassword = "Admin001";
 
+    // Maak de tabellen en voorbeeldgegevens klaar wanneer de applicatie start.
     public static async Task SeedAsync(GameShelfDbContext db)
     {
         await DatabaseUpgrade.ApplyAsync(db);
